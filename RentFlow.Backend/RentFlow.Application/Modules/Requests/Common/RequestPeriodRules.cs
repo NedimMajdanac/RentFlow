@@ -30,4 +30,8 @@ public static class RequestPeriodRules
 
         return errors;
     }
+
+    /// <summary>A rental that was supposed to start before today can no longer be accepted.</summary>
+    public static bool StartHasPassed(ListingType type, DateOnly? start, DateOnly today)
+        => type == ListingType.Rent && start is { } s && s < today;
 }
