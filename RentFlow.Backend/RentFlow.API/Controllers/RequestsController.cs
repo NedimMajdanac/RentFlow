@@ -6,6 +6,8 @@ using RentFlow.Application.Modules.Requests.Commands.ChangeRequestStatus;
 using RentFlow.Application.Modules.Requests.Commands.CreateRequest;
 using RentFlow.Application.Modules.Requests.Common;
 using RentFlow.Application.Modules.Requests.Queries.GetMyRequests;
+using RentFlow.Application.Modules.Requests.Queries.GetReceivedRequests;
+using RentFlow.Application.Modules.Requests.Queries.GetReceivedRequestsSummary;
 using RentFlow.Application.Modules.Requests.Queries.GetRequestById;
 
 namespace RentFlow.WebApi.Controllers;
@@ -15,13 +17,22 @@ namespace RentFlow.WebApi.Controllers;
 [Authorize]
 public sealed class RequestsController(ISender mediator) : ControllerBase
 {
+    [HttpGet("received")]
+    public Task<PageResult<GetReceivedRequestsQueryDto>> GetReceived(
+        [FromQuery] GetReceivedRequestsQuery query, CancellationToken ct)
+        => mediator.Send(query, ct);
+
+    [HttpGet("received/summary")]
+    public Task<GetReceivedRequestsSummaryQueryDto> GetReceivedSummary([FromQuery] int? propertyId, CancellationToken ct)
+        => mediator.Send(new GetReceivedRequestsSummaryQuery(propertyId), ct);
+
     [HttpPost("{id:int}/accept")]
-    public Task<ChangeRequestStatusCommandDto> Accept(int id, CancellationToken ct)
-        => mediator.Send(new ChangeRequestStatusCommand(id, RequestAction.Accept), ct);
+    public Task<ChangeRequestStatusCommandDto> Accept(int id, [FromBody] DecisionBody? body, CancellationToken ct)
+        => mediator.Send(new ChangeRequestStatusCommand(id, RequestAction.Accept, body?.Note), ct);
 
     [HttpPost("{id:int}/reject")]
-    public Task<ChangeRequestStatusCommandDto> Reject(int id, CancellationToken ct)
-        => mediator.Send(new ChangeRequestStatusCommand(id, RequestAction.Reject), ct);
+    public Task<ChangeRequestStatusCommandDto> Reject(int id, [FromBody] DecisionBody? body, CancellationToken ct)
+        => mediator.Send(new ChangeRequestStatusCommand(id, RequestAction.Reject, body?.Note), ct);
 
     [HttpPost("{id:int}/cancel")]
     public Task<ChangeRequestStatusCommandDto> Cancel(int id, CancellationToken ct)
@@ -42,3 +53,6 @@ public sealed class RequestsController(ISender mediator) : ControllerBase
     public Task<GetRequestByIdQueryDto> GetById(int id, CancellationToken ct)
         => mediator.Send(new GetRequestByIdQuery(id), ct);
 }
+
+/// <summary>Optional explanation the owner leaves with a decision; the requester sees it.</summary>
+public sealed record DecisionBody(string? Note);
