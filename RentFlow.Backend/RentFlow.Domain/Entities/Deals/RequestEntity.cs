@@ -15,8 +15,15 @@ public class RequestEntity : BaseEntity
 
     public string? Message { get; set; }
     public DateOnly? DesiredStartDate { get; set; }
-    public DateOnly? DesiredEndDate { get; set; }     // samo za najam
+    public DateOnly? DesiredEndDate { get; set; }     
 
     public RequestStatus Status { get; set; } = RequestStatus.Pending;
     public DateTime? RespondedAtUtc { get; set; }
+    
+    public int? RespondedById { get; set; }
+    public UserEntity? RespondedBy { get; set; }
+    public string? ResponseNote { get; set; }
+
+    /// <summary>Concurrency token: a second, simultaneous change of the same request is rejected.</summary>
+    public byte[] RowVersion { get; set; } = [];
 }
