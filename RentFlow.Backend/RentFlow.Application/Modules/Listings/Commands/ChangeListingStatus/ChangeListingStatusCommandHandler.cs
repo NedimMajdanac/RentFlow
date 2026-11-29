@@ -33,6 +33,8 @@ namespace RentFlow.Application.Modules.Listings.Commands.ChangeListingStatus
                 {
                     r.Status = RequestStatus.Rejected;
                     r.RespondedAtUtc = now;
+                    r.RespondedById = currentUser.UserId;
+                    r.ResponseNote = request.Action == ListingAction.Close ? "Oglas je zatvoren." : "Oglas je povučen.";
                 }
             }
 
