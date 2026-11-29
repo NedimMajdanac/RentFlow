@@ -149,6 +149,11 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
         var r5 = NewRequest(l5, tenant2, RequestStatus.Rejected, "Treba mi stan odmah.", today, today.AddMonths(6));
         l1.Requests.Add(r1); l2.Requests.Add(r2); l4.Requests.Add(r3); l5.Requests.Add(r4); l5.Requests.Add(r5);
 
+        r1.RespondedBy = owner1;
+        r3.RespondedBy = owner2;
+        r5.RespondedBy = owner2;
+        r5.ResponseNote = "Stan je u međuvremenu dogovoren s drugim zainteresovanim.";
+
         // ---------- contracts + installments + transactions + refunds ----------
         var c1 = new ContractEntity
         {
