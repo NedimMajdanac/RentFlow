@@ -58,6 +58,9 @@
                 [attr.tabindex]="tab() === t.key ? 0 : -1"
                 (click)="selectTab(t.key)" (keydown)="onTabKey($event, i)">
           {{ t.label }}
+          @if (t.key === 'requests' && pendingRequests() > 0) {
+  <span class="badge" [attr.aria-label]="pendingRequests() + ' zahtjeva na čekanju'">{{ pendingRequests() }}</span>
+}
           @if (tabDirty(t.key)) { <span class="dot" title="Nesačuvane izmjene"></span> }
         </button>
       }
@@ -65,6 +68,11 @@
 
     <div class="panel" role="tabpanel" tabindex="0" [id]="'panel-' + tab()" [attr.aria-labelledby]="'tab-' + tab()">
       @switch (tab()) {
+        @case ('requests') {
+  <app-received-requests [propertyId]="p.id"
+                         (pendingChange)="pendingRequests.set($event)"
+                         (decided)="onRequestDecided()" />
+}
         @case ('stats') {
          <app-property-stats [propertyId]="p.id" />
         }
@@ -328,21 +336,15 @@
 
         <!-- ================= PLACEHOLDER TABS ================= -->
         @default {
-          <div class="soon">
-            <app-icon name="shield-check" [size]="36" />
-            <h2>Uskoro</h2>
-            <p>
-              @switch (tab()) {
-                @case ('stats') { Statistika pregleda i sačuvanih oglasa bit će dostupna u jednom od sljedećih izdanja. }
-                @case ('requests') { Pregled zahtjeva za najam i kupovinu ove nekretnine bit će dostupan uskoro. }
-                @default { Ugovori vezani za ovu nekretninu bit će dostupni uskoro. }
-              }
-            </p>
-          </div>
-          <div class="foot">
-            <button type="button" class="btn" disabled title="Na ovom tabu nema izmjena za čuvanje">Sačuvaj promjene</button>
-          </div>
-        }
+  <div class="soon">
+    <app-icon name="shield-check" [size]="36" />
+    <h2>Uskoro</h2>
+    <p>Ugovori vezani za ovu nekretninu bit će dostupni uskoro.</p>
+  </div>
+  <div class="foot">
+    <button type="button" class="btn" disabled title="Na ovom tabu nema izmjena za čuvanje">Sačuvaj promjene</button>
+  </div>
+}
       }
     </div>
 

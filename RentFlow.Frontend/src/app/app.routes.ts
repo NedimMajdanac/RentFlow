@@ -166,6 +166,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/requests/my/my-requests.component').then((m) => m.MyRequestsComponent),
       },
+      {
+        path: 'requests/received',
+        data: { title: 'Primljeni zahtjevi' },
+        loadComponent: () =>
+          import('./modules/requests/received/received-requests-page.component').then(
+            (m) => m.ReceivedRequestsPageComponent,
+          ),
+      },
 
       ...PLACEHOLDERS.map(([path, title]) => ({
         path,
