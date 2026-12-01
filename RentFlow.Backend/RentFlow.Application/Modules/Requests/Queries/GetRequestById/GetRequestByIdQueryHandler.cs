@@ -38,6 +38,7 @@ namespace RentFlow.Application.Modules.Requests.Queries.GetRequestById
                                  && (c.Status == ContractStatus.Draft || c.Status == ContractStatus.Active))
                         .Select(c => new { c.Id, c.Status })
                         .FirstOrDefault(),
+                    HasAnyContract = ctx.Contracts.Any(c => c.RequestId == r.Id && !c.IsDeleted && c.Status != ContractStatus.Terminated),
                     Listing = new RequestListingDto
                     {
                         Id = r.Listing.Id,
@@ -125,8 +126,13 @@ namespace RentFlow.Application.Modules.Requests.Queries.GetRequestById
                 Requester = Party(x.R.Id, x.R.Firstname, x.R.Lastname, x.R.IsVerified, x.R.ProfileImageUrl,
                                   x.R.CreatedAtUtc, x.R.Phone, x.R.Email, showContact),
                 Owner = Party(x.O.Id, x.O.Firstname, x.O.Lastname, x.O.IsVerified, x.O.ProfileImageUrl,
-                              x.O.CreatedAtUtc, x.O.Phone, x.O.Email, showContact)
-            };
+                              x.O.CreatedAtUtc, x.O.Phone, x.O.Email, showContact),
+                CanCreateContract = (isOwner || isAdmin) && !isRequester
+                    && x.Status == RequestStatus.Accepted
+                    && x.Listing.ListingType == ListingType.Rent
+                    && x.Listing.Status == ListingStatus.Reserved
+                    && !x.HasAnyContract,
+             };
         }
 
         private static RequestPartyDto Party(int id, string first, string last, bool verified, string? image,
