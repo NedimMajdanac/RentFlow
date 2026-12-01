@@ -7,6 +7,8 @@
     <a class="btn" routerLink="/listings">Pregledaj nekretnine</a>
   </header>
 
+  <div class="switch"><app-requests-switch active="sent" /></div>
+
   <div class="list-head">
     <h2>Svi zahtjevi <span class="total">{{ total() }} ukupno</span></h2>
   </div>
@@ -77,6 +79,9 @@
               </dl>
 
               @if (r.message) {
+                @if (r.responseNote) {
+                  <p class="reply"><strong>Odgovor vlasnika:</strong> {{ r.responseNote }}</p>
+                }
                 <button type="button" class="text-btn" [attr.aria-expanded]="isExpanded(r.id)"
                         [attr.aria-controls]="'msg-' + r.id" (click)="toggle(r.id)">
                   {{ isExpanded(r.id) ? 'Sakrij poruku' : 'Prikaži poruku' }}

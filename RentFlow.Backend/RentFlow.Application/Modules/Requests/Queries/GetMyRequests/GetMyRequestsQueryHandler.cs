@@ -39,6 +39,7 @@ public sealed class GetMyRequestsQueryHandler(IAppDbContext ctx, IAppCurrentUser
                              && (c.Status == ContractStatus.Draft || c.Status == ContractStatus.Active))
                     .Select(c => new { c.Id, c.Status })
                     .FirstOrDefault(),
+                r.ResponseNote,
                 Listing = new RequestListingDto
                 {
                     Id = r.Listing.Id,
@@ -52,7 +53,8 @@ public sealed class GetMyRequestsQueryHandler(IAppDbContext ctx, IAppCurrentUser
                     MainImageUrl = r.Listing.Property.Images
                         .Where(i => !i.IsDeleted)
                         .OrderByDescending(i => i.IsMain).ThenBy(i => i.SortOrder)
-                        .Select(i => i.Url).FirstOrDefault()
+                        .Select(i => i.Url).FirstOrDefault(),
+                    PropertyId = r.Listing.PropertyId
                 }
             })
             .ToListAsync(ct);
@@ -69,7 +71,8 @@ public sealed class GetMyRequestsQueryHandler(IAppDbContext ctx, IAppCurrentUser
             CanCancel = RequestStatusRules.CanBeCancelled(x.Status, x.Listing.Status, x.LiveContract?.Status),
             ContractId = x.LiveContract?.Id,
             OwnerName = x.OwnerName,
-            Listing = x.Listing
+            Listing = x.Listing,
+            ResponseNote = x.ResponseNote
         }).ToList();
 
         return new PageResult<GetMyRequestsQueryDto>

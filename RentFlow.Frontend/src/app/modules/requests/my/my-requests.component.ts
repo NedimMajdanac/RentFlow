@@ -16,6 +16,7 @@ import {
   RequestStatus,
 } from '../request.models';
 import { RequestService } from '../services/request.service';
+import { RequestsSwitchComponent } from '../shared/requests-switch.component';
 
 const PAGE_SIZE = 10;
 const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
@@ -25,7 +26,7 @@ const KIND_LABELS: Record<ListingKind, string> = { Rent: 'Iznajmljivanje', Sale:
 @Component({
   selector: 'app-my-requests',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, RequestsSwitchComponent],
   templateUrl: './my-requests.component.html',
   styleUrl: './my-requests.component.css',
 })

@@ -2,8 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 using RentFlow.Application.Abstractions;
 using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Contracts.Common;
+using RentFlow.Application.Modules.Listings.Common;
+using RentFlow.Application.Modules.Properties.Common;
 using RentFlow.Application.Modules.Requests.Common;
 using RentFlow.Domain.Enums;
+using System.Timers;
 
 namespace RentFlow.Application.Modules.Requests.Queries.GetRequestById;
 
@@ -18,14 +22,18 @@ public sealed class GetRequestByIdQueryDto
     public required DateOnly? DesiredEndDate { get; init; }
     public required DateTime CreatedAtUtc { get; init; }
     public required DateTime? RespondedAtUtc { get; init; }
+    public required string? ResponseNote { get; init; }
 
     public required bool IsRequester { get; init; }
     public required bool IsOwner { get; init; }
-    public required bool CanCancel { get; init; }      // the requester can withdraw it
-    public required bool CanRespond { get; init; }     // the owner can accept or reject it
+    public required bool CanCancel { get; init; }               
+    public required bool CanRespond { get; init; }              
+    public required bool CanAccept { get; init; }               
+    public required string? AcceptBlockedReason { get; init; }  
     public required int? ContractId { get; init; }
 
     public required RequestListingDto Listing { get; init; }
     public required RequestPartyDto Requester { get; init; }
     public required RequestPartyDto Owner { get; init; }
 }
+

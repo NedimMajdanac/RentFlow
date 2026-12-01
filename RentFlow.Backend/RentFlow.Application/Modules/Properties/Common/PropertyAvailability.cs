@@ -42,10 +42,10 @@ public static class PropertyAvailability
     }
 
     /// <summary>
-    /// Checks a planned contract (or an accepted request) against the contracts already in progress:
-    /// a sale excludes everything else, and two rentals must not overlap in time.
+    /// Describes why a planned contract would collide with the contracts in progress (a sale excludes everything,
+    /// two rentals must not overlap), or returns null when there is no conflict.
     /// </summary>
-    public static async Task EnsureNoConflictingContractAsync(
+    public static async Task<string?> FindContractConflictAsync(
         this IAppDbContext ctx, int propertyId, ContractType type,
         DateOnly? start, DateOnly? end, int excludeContractId, CancellationToken ct)
     {
@@ -57,10 +57,20 @@ public static class PropertyAvailability
         foreach (var other in live)
         {
             if (type == ContractType.Sale || other.ContractType == ContractType.Sale)
-                throw Problems.Invalid("status", "Za nekretninu je već u toku drugi proces (najam ili kupoprodaja).");
+                return "Za nekretninu je već u toku drugi proces (najam ili kupoprodaja).";
 
             if (start is { } s && RentalPeriods.Overlap(s, end, other.StartDate, other.EndDate))
-                throw Problems.Invalid("status", "Period najma se preklapa s drugim najmom iste nekretnine.");
+                return "Period najma se preklapa s drugim najmom iste nekretnine.";
         }
+        return null;
+    }
+
+    /// <summary>Same check, but as a validation error (used when a request or contract is created).</summary>
+    public static async Task EnsureNoConflictingContractAsync(
+        this IAppDbContext ctx, int propertyId, ContractType type,
+        DateOnly? start, DateOnly? end, int excludeContractId, CancellationToken ct)
+    {
+        var conflict = await ctx.FindContractConflictAsync(propertyId, type, start, end, excludeContractId, ct);
+        if (conflict is not null) throw Problems.Invalid("status", conflict);
     }
 }

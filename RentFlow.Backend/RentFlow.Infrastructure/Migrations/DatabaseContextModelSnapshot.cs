@@ -297,6 +297,19 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<DateTime?>("RespondedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("RespondedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResponseNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -305,6 +318,8 @@ namespace RentFlow.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("RequesterId");
+
+                    b.HasIndex("RespondedById");
 
                     b.HasIndex("ListingId", "RequesterId")
                         .IsUnique()
@@ -1277,9 +1292,16 @@ namespace RentFlow.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("RentFlow.Domain.Entities.Identity.UserEntity", "RespondedBy")
+                        .WithMany()
+                        .HasForeignKey("RespondedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Listing");
 
                     b.Navigation("Requester");
+
+                    b.Navigation("RespondedBy");
                 });
 
             modelBuilder.Entity("RentFlow.Domain.Entities.Finance.ExchangeRateEntity", b =>

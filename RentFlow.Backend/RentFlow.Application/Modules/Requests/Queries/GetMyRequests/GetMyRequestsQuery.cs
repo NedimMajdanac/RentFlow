@@ -38,4 +38,5 @@ public sealed class GetMyRequestsQueryDto
     public required int? ContractId { get; init; }            // set once a contract exists for the request
     public required string OwnerName { get; init; }
     public required RequestListingDto Listing { get; init; }
+    public required string? ResponseNote { get; init; }
 }

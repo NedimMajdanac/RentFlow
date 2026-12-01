@@ -16,34 +16,37 @@ namespace RentFlow.Application.Modules.Listings.Common;
 /// </summary>
 public interface IListingLifecycle
 {
-    /// <summary>Pending request -> Accepted; the listing becomes Reserved and other pending requests are rejected.</summary>
-    Task<ListingStatus> AcceptRequestAsync(RequestEntity request, CancellationToken ct);
-
-    /// <summary>Reject (owner) or cancel (requester). Releases the reservation if the request was accepted.</summary>
-    Task<ListingStatus> CloseRequestAsync(RequestEntity request, RequestAction action, CancellationToken ct);
-
     /// <summary>Activate, complete or terminate a contract and move the listing accordingly.</summary>
     Task<ListingStatus> ApplyContractAsync(ContractEntity contract, ContractAction action, CancellationToken ct);
+    Task<ListingStatus> AcceptRequestAsync(RequestEntity request, int actorId, string? note, CancellationToken ct);
+    Task<ListingStatus> CloseRequestAsync(RequestEntity request, RequestAction action, int actorId, string? note, CancellationToken ct);
 }
 
 public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : IListingLifecycle
 {
-    public async Task<ListingStatus> AcceptRequestAsync(RequestEntity request, CancellationToken ct)
+    public async Task<ListingStatus> AcceptRequestAsync(RequestEntity request, int actorId, string? note, CancellationToken ct)
     {
         var listing = request.Listing;
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
 
         var accepted = RequestStatusRules.Apply(request.Status, RequestAction.Accept)
             ?? throw Problems.Invalid("status", "Prihvatiti se može samo zahtjev na čekanju.");
         var reserved = ListingStatusRules.Next(listing.Status, ListingEvent.RequestAccepted)
             ?? throw Problems.Invalid("status", "Zahtjev se može prihvatiti samo za aktivan oglas.");
 
-        await ctx.EnsureNoConflictingContractAsync(
-            listing.PropertyId, ContractTypeFor(listing.ListingType),
+        if (RequestPeriodRules.StartHasPassed(listing.ListingType, request.DesiredStartDate, today))
+            throw Problems.Invalid("status", "Željeni početak najma je prošao. Odbijte zahtjev, podnosilac može poslati novi.");
+
+        var conflict = await ctx.FindContractConflictAsync(
+            listing.PropertyId, ContractTypes.For(listing.ListingType),
             request.DesiredStartDate, request.DesiredEndDate, excludeContractId: 0, ct);
+        if (conflict is not null) throw Problems.Conflict(conflict);
 
         var now = time.GetUtcNow().UtcDateTime;
         request.Status = accepted;
         request.RespondedAtUtc = now;
+        request.RespondedById = actorId;
+        request.ResponseNote = note.TrimToNull();
 
         var others = await ctx.Requests
             .Where(r => r.ListingId == listing.Id && r.Id != request.Id && !r.IsDeleted && r.Status == RequestStatus.Pending)
@@ -52,13 +55,16 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
         {
             other.Status = RequestStatus.Rejected;
             other.RespondedAtUtc = now;
+            other.RespondedById = actorId;
+            other.ResponseNote = "Vlasnik je prihvatio drugi zahtjev.";
         }
 
         listing.Status = reserved;
         return listing.Status;
     }
 
-    public async Task<ListingStatus> CloseRequestAsync(RequestEntity request, RequestAction action, CancellationToken ct)
+    public async Task<ListingStatus> CloseRequestAsync(
+        RequestEntity request, RequestAction action, int actorId, string? note, CancellationToken ct)
     {
         var listing = request.Listing;
 
@@ -82,9 +88,18 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
         }
 
         request.Status = next;
-        if (action == RequestAction.Reject) request.RespondedAtUtc = time.GetUtcNow().UtcDateTime;
+
+            
+        if (action == RequestAction.Reject)
+        {
+            request.RespondedAtUtc = time.GetUtcNow().UtcDateTime;
+            request.RespondedById = actorId;
+            request.ResponseNote = note.TrimToNull();
+        }
         return listing.Status;
     }
+
+
 
     public async Task<ListingStatus> ApplyContractAsync(ContractEntity contract, ContractAction action, CancellationToken ct)
     {
@@ -111,7 +126,7 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
                 if (type == ContractType.Rent)
                     listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.RentalStarted) ?? Inconsistent();
                 else if (listing.Status != ListingStatus.Reserved)
-                    Inconsistent(); // a sale stays reserved until it is completed
+                    Inconsistent(); 
                 break;
 
             case ContractAction.Complete:

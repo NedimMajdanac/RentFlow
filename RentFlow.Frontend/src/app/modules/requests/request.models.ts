@@ -17,6 +17,13 @@ export const REQUEST_STATUS_HINTS: Record<RequestStatus, string> = {
   Cancelled: 'Zahtjev je otkazan',
 };
 
+export const RECEIVED_STATUS_HINTS: Record<RequestStatus, string> = {
+  Pending: 'Čeka vašu odluku',
+  Accepted: 'Prihvatili ste zahtjev',
+  Rejected: 'Odbili ste zahtjev',
+  Cancelled: 'Podnosilac je otkazao zahtjev',
+};
+
 export const REQUEST_STATUS_OPTIONS = (Object.keys(REQUEST_STATUS_LABELS) as RequestStatus[]).map((value) => ({
   value,
   label: REQUEST_STATUS_LABELS[value],
@@ -38,6 +45,7 @@ export interface CreateRequestResult {
 
 export interface RequestListing {
   id: number;
+  propertyId: number;
   title: string;
   listingType: ListingKind;
   status: ListingStatus;
@@ -56,6 +64,7 @@ export interface MyRequest {
   desiredEndDate: string | null;
   createdAtUtc: string;
   respondedAtUtc: string | null;
+  responseNote: string | null;
   canCancel: boolean;
   contractId: number | null;
   ownerName: string;
@@ -67,4 +76,76 @@ export interface MyRequestsQuery {
   listingType: ListingKind | '';
   pageNumber: number;
   pageSize: number;
+}
+
+
+export interface RequestContact {
+  phone: string | null;
+  email: string;
+}
+
+export interface RequestParty {
+  id: number;
+  name: string;
+  isVerified: boolean;
+  profileImageUrl: string | null;
+  memberSinceUtc: string;
+  contact?: RequestContact | null;
+}
+
+export interface ReceivedRequest {
+  id: number;
+  status: RequestStatus;
+  message: string | null;
+  desiredStartDate: string | null;
+  desiredEndDate: string | null;
+  createdAtUtc: string;
+  respondedAtUtc: string | null;
+  responseNote: string | null;
+  canRespond: boolean;
+  contractId: number | null;
+  requester: RequestParty;
+  listing: RequestListing;
+}
+
+export interface ReceivedQuery {
+  status: RequestStatus | '';
+  propertyId: number | null;
+  pageNumber: number;
+  pageSize: number;
+}
+
+export interface RequestSummary {
+  total: number;
+  pending: number;
+  accepted: number;
+  rejected: number;
+  cancelled: number;
+}
+
+export interface RequestDetails {
+  id: number;
+  status: RequestStatus;
+  message: string | null;
+  desiredStartDate: string | null;
+  desiredEndDate: string | null;
+  createdAtUtc: string;
+  respondedAtUtc: string | null;
+  responseNote: string | null;
+  isRequester: boolean;
+  isOwner: boolean;
+  canCancel: boolean;
+  canRespond: boolean;
+  canAccept: boolean;
+  acceptBlockedReason: string | null;
+  contractId: number | null;
+  listing: RequestListing;
+  requester: RequestParty;
+  owner: RequestParty;
+}
+
+export interface DecisionResult {
+  status: RequestStatus;
+  listingStatus: ListingStatus;
+  respondedAtUtc: string | null;
 }

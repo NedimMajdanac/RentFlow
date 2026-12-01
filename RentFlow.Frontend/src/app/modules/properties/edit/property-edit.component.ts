@@ -32,6 +32,9 @@ import { MAX_AMOUNT, decimalValidator, floorVsTotal, moneyValidator, notBlank } 
 import { parseDecimal, toNumberOrNull } from '../wizard/shared/parse-number';
 import { PropertyPhotosDialogComponent } from './property-photos-dialog.component';
 import { PropertyStatsComponent } from './property-stats.component';
+import { ReceivedRequestsComponent } from '../../requests/received/received-requests.component';
+import { RequestService } from '../../requests/services/request.service';
+
 
 
 type TabKey = 'details' | 'price' | 'stats' | 'requests' | 'contracts';
@@ -88,7 +91,7 @@ const floorLabel = (n: number) => (n < 0 ? 'Suteren' : n === 0 ? 'Prizemlje' : `
 @Component({
   selector: 'app-property-edit',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, AmenityPickerComponent, PropertyPhotosDialogComponent, PropertyStatsComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, AmenityPickerComponent, PropertyPhotosDialogComponent, PropertyStatsComponent, ReceivedRequestsComponent],
   templateUrl: './property-edit.component.html',
   styleUrl: './property-edit.component.css',
 })
@@ -228,6 +231,7 @@ export class PropertyEditComponent implements HasUnsavedChanges {
         if (!p) return;
         this.property.set(p);
         this.applyLoaded(p);
+        this.loadPending(p.id);
       });
 
     this.route.paramMap
@@ -678,6 +682,7 @@ export class PropertyEditComponent implements HasUnsavedChanges {
       next: (res) => {
         this.statusBusy.set(false);
         this.confirm.set(null);
+        this.loadPending(this.currentId);
 
         if (res.status === 'Closed') {
           // the closed listing disappears from this screen; the tab offers to create a new one
@@ -748,5 +753,27 @@ export class PropertyEditComponent implements HasUnsavedChanges {
 
   statusLabel(status: ListingStatus): string {
     return STATUS_LABELS[status];
+  }
+  private readonly requests = inject(RequestService);
+
+  /** Number of requests waiting for a decision; shown as a badge on the "Requests" tab. */
+  readonly pendingRequests = signal(0);
+  private loadPending(propertyId: number): void {
+  this.requests.summary(propertyId).subscribe({
+    next: (s) => this.pendingRequests.set(s.pending),
+    error: () => {}, 
+  });
+  }
+
+  onRequestDecided(): void {
+    const id = this.currentId;
+    this.properties.getById(id).subscribe({
+      next: (p) => {
+        this.property.update((cur) => cur && { ...cur, currentListing: p.currentListing });
+        if (!this.listingForm.dirty) this.resetListingForm(p.currentListing, this.property()!);
+        else this.syncListingState();
+      },
+      error: () => { },
+    });
   }
 }
