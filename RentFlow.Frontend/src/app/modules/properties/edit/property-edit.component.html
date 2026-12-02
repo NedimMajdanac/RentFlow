@@ -335,15 +335,8 @@
         }
 
         <!-- ================= PLACEHOLDER TABS ================= -->
-        @default {
-  <div class="soon">
-    <app-icon name="shield-check" [size]="36" />
-    <h2>Uskoro</h2>
-    <p>Ugovori vezani za ovu nekretninu bit će dostupni uskoro.</p>
-  </div>
-  <div class="foot">
-    <button type="button" class="btn" disabled title="Na ovom tabu nema izmjena za čuvanje">Sačuvaj promjene</button>
-  </div>
+   @default {
+  <app-contracts-list [propertyId]="p.id" [showRole]="false" />
 }
       }
     </div>

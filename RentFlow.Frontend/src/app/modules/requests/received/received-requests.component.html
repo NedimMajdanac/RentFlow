@@ -68,7 +68,7 @@
             @if (r.status === 'Pending' && !r.canRespond) {
               <small class="hint hint--warn">Oglas trenutno nije aktivan</small>
             }
-            @if (r.contractId) { <span class="chip chip--contract">Ugovor je kreiran</span> }
+            @if (r.contractId) { <a class="chip chip--contract chip--link" [routerLink]="['/contracts', r.contractId]">Ugovor je kreiran</a> }
             <button type="button" class="btn btn--sm" [class.btn--light]="r.status !== 'Pending'" (click)="open(r)">
               {{ r.status === 'Pending' ? 'Pregledaj i odluči' : 'Detalji' }}
             </button>

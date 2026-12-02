@@ -16,6 +16,10 @@ import {
   RequestStatus,
 } from '../request.models';
 import { RequestService } from '../services/request.service';
+import { Router } from '@angular/router';
+import { ContractTermsDialogComponent } from '../../contracts/terms/contract-terms-dialog.component';
+import { TermsInitial } from '../../contracts/contract.models';
+
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])';
 const CURRENCY_LABELS: Record<string, string> = { BAM: 'KM', EUR: 'EUR' };
@@ -25,7 +29,7 @@ type Intent = 'accept' | 'reject';
 @Component({
   selector: 'app-request-decision-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, ContractTermsDialogComponent],
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dec-title"
@@ -51,6 +55,21 @@ type Intent = 'accept' | 'reject';
             <button type="button" class="btn" (click)="reload()">Pokušaj ponovo</button>
           </div>
         } @else if (details(); as d) {
+
+        @if (d.canCreateContract) {
+          <section class="decide">
+            <p class="muted note">Zahtjev je prihvaćen, a oglas je rezervisan. Napravite ugovor o najmu s najmoprimcem.</p>
+            <div class="actions">
+              <button type="button" class="btn" (click)="contractOpen.set(true)">Napravi ugovor o najmu</button>
+            </div>
+          </section>
+        } @else if (d.contractId) {
+          <section class="decide">
+            <div class="actions">
+              <a class="btn btn--light" [routerLink]="['/contracts', d.contractId]">Pogledaj ugovor</a>
+            </div>
+          </section>
+        }
 
           @if (banner(); as b) { <div class="banner" role="status">{{ b }}</div> }
           @if (error(); as e) { <div class="alert" role="alert">{{ e }}</div> }
@@ -176,6 +195,18 @@ type Intent = 'accept' | 'reject';
         }
       </div>
     </div>
+    @if (contractOpen()) {
+   @if (details(); as d) {
+    <app-contract-terms-dialog mode="create"
+                               [requestId]="d.id"
+                               [title]="d.listing.title"
+                               [otherPartyLabel]="'Najmoprimac: ' + d.requester.name"
+                               [initial]="contractInitial()"
+                               (saved)="onContractCreated($event)"
+                               (stale)="decided.emit(); reload()"
+                               (closed)="closeContractDialog()" />
+  }
+}
   `,
   styles: `
     :host { color: #14213d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
@@ -256,6 +287,9 @@ type Intent = 'accept' | 'reject';
     .btn--danger-light { border: 1px solid #f3c2bd; background: #fff; color: #d93025; }
     .btn--danger-light:hover:not(:disabled) { background: #fdecea; }
 
+    a.btn { text-decoration: none; }
+
+
     @media (max-width: 560px) {
       .overlay { padding: 8px; }
       .dialog { padding: 18px 16px 22px; }
@@ -292,6 +326,10 @@ export class RequestDecisionDialogComponent implements OnInit {
     return d.listing.listingType === 'Rent' ? 'Zahtjev za najam' : 'Zahtjev za kupovinu';
   });
 
+  private readonly router = inject(Router);
+
+  readonly contractOpen = signal(false);
+
   constructor() {
     const opener = this.document.activeElement as HTMLElement | null;
     this.document.body.style.overflow = 'hidden';
@@ -322,6 +360,7 @@ export class RequestDecisionDialogComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
+    if (this.contractOpen()) return; 
     this.close();
   }
 
@@ -453,5 +492,29 @@ export class RequestDecisionDialogComponent implements OnInit {
 
   hideBroken(event: Event): void {
     (event.target as HTMLElement).style.visibility = 'hidden';
+  }
+
+  /** The form opens with the period from the request and the price and currency from the listing. */
+
+  readonly contractInitial = computed<TermsInitial>(() => {
+    const d = this.details();
+    return {
+      start: d?.desiredStartDate ?? '',
+      end: d?.desiredEndDate ?? '',
+      amount: d ? String(d.listing.price) : '',
+      currencyId: null,
+      currencyCode: d?.listing.currencyCode ?? null,
+      deposit: '', // empty: the server takes the deposit from the listing
+    };
+  });
+
+  onContractCreated(id: number): void {
+    this.decided.emit();
+    this.router.navigate(['/contracts', id]);
+  }
+
+  closeContractDialog(): void {
+    this.contractOpen.set(false);
+    this.document.body.style.overflow = 'hidden'; // the contract form unlocked the page scroll, this dialog is still open
   }
 }
