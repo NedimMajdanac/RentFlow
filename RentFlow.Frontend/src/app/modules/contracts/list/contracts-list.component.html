@@ -1,0 +1,94 @@
+<section class="list-wrap" [attr.aria-busy]="loading()">
+  <!-- status filter with counters -->
+  <div class="bar">
+    <div class="pills" role="group" aria-label="Filtriranje ugovora po statusu">
+      @for (p of pills(); track p.key) {
+        <button type="button" class="pill" [class.pill--on]="status() === p.key"
+                [attr.aria-pressed]="status() === p.key" (click)="setStatus(p.key)">
+          {{ p.label }}
+          @if (p.count !== undefined) { <span class="pill__count">{{ p.count }}</span> }
+        </button>
+      }
+    </div>
+
+    @if (showRole()) {
+      <select class="role" aria-label="Moja uloga u ugovoru" [value]="role()" (change)="onRole($event)">
+        <option value="Any">Sve uloge</option>
+        <option value="Landlord">Kao zakupodavac</option>
+        <option value="Tenant">Kao najmoprimac</option>
+      </select>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="state state--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !items().length) {
+    <div class="state"><p>Učitavanje ugovora...</p></div>
+  } @else if (showEmptyAll()) {
+    <div class="state">
+      <h2>Još nemate ugovora</h2>
+      <p>
+        @if (propertyId() !== null) {
+          Za ovu nekretninu još nema ugovora. Ugovor se pravi iz prihvaćenog zahtjeva za najam.
+        } @else {
+          Ugovori o najmu pojavit će se ovdje kad prihvatite zahtjev za najam i napravite ugovor.
+        }
+      </p>
+      <a class="btn" routerLink="/requests/received">Primljeni zahtjevi</a>
+    </div>
+  } @else if (showNoResults()) {
+    <div class="state">
+      <h2>Nema rezultata</h2>
+      <p>Nijedan ugovor ne odgovara odabranim filterima.</p>
+      <button type="button" class="btn btn--light" (click)="clearFilters()">Prikaži sve ugovore</button>
+    </div>
+  } @else {
+    <ul class="list" [class.is-loading]="loading()">
+      @for (c of items(); track c.id) {
+        <li class="ct">
+          <div class="ct__media" [style.background-image]="image(c)"></div>
+
+          <div class="ct__main">
+            <a class="ct__title" [routerLink]="['/contracts', c.id]">{{ c.property.title }}</a>
+            <small>{{ c.property.address }}, {{ c.property.cityName }} · {{ typeLabel(c) }}</small>
+
+            <dl class="meta">
+              <div><dt>Period</dt><dd>{{ period(c) }}</dd></div>
+              <div><dt>{{ c.isLandlord ? 'Najmoprimac' : 'Zakupodavac' }}</dt><dd>{{ c.otherPartyName }}</dd></div>
+              @if (c.deposit) { <div><dt>Depozit</dt><dd>{{ money(c.deposit, c.currencyCode) }}</dd></div> }
+            </dl>
+          </div>
+
+          <div class="ct__side">
+            <span [class]="'chip chip--' + c.status">{{ statusLabel(c.status) }}</span>
+            <small class="hint">{{ statusHint(c.status) }}</small>
+            <strong class="price">{{ money(c.amount, c.currencyCode) }}@if (c.contractType === 'Rent') {<small> / mj.</small>}</strong>
+            <a class="btn btn--sm btn--light" [routerLink]="['/contracts', c.id]">Detalji</a>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (!error() && total() > 0) {
+    <footer class="pager">
+      <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} ugovora</span>
+      @if (totalPages() > 1) {
+        <nav class="pager__nav" aria-label="Stranice">
+          <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+          @for (n of pageItems(); track $index) {
+            @if (n === '…') { <span class="pg pg--gap">…</span> }
+            @else {
+              <button type="button" class="pg" [class.pg--on]="n === page()"
+                      [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+            }
+          }
+          <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+        </nav>
+      }
+    </footer>
+  }
+</section>
