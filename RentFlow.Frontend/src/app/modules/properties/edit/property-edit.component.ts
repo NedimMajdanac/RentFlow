@@ -34,7 +34,7 @@ import { PropertyPhotosDialogComponent } from './property-photos-dialog.componen
 import { PropertyStatsComponent } from './property-stats.component';
 import { ReceivedRequestsComponent } from '../../requests/received/received-requests.component';
 import { RequestService } from '../../requests/services/request.service';
-
+import { ContractsListComponent } from '../../contracts/list/contracts-list.component';
 
 
 type TabKey = 'details' | 'price' | 'stats' | 'requests' | 'contracts';
@@ -91,7 +91,7 @@ const floorLabel = (n: number) => (n < 0 ? 'Suteren' : n === 0 ? 'Prizemlje' : `
 @Component({
   selector: 'app-property-edit',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, AmenityPickerComponent, PropertyPhotosDialogComponent, PropertyStatsComponent, ReceivedRequestsComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, AmenityPickerComponent, PropertyPhotosDialogComponent, PropertyStatsComponent, ReceivedRequestsComponent, ContractsListComponent],
   templateUrl: './property-edit.component.html',
   styleUrl: './property-edit.component.css',
 })

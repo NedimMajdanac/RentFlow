@@ -174,6 +174,18 @@ export const routes: Routes = [
             (m) => m.ReceivedRequestsPageComponent,
           ),
       },
+      {
+        path: 'contracts',
+        data: { title: 'Ugovori' },
+        loadComponent: () =>
+          import('./modules/contracts/list/contracts-page.component').then((m) => m.ContractsPageComponent),
+      },
+      {
+        path: 'contracts/:id',
+        data: { title: 'Ugovori' },
+        loadComponent: () =>
+          import('./modules/contracts/details/contract-details.component').then((m) => m.ContractDetailsComponent),
+      },
 
       ...PLACEHOLDERS.map(([path, title]) => ({
         path,

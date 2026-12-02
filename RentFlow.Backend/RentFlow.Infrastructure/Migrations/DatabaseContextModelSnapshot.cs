@@ -220,6 +220,10 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int>("CurrencyId")
                         .HasColumnType("int");
 
+                    b.Property<decimal?>("Deposit")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateOnly?>("EndDate")
                         .HasColumnType("date");
 
@@ -254,7 +258,8 @@ namespace RentFlow.Infrastructure.Migrations
                     b.HasIndex("CurrencyId");
 
                     b.HasIndex("RequestId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Status] <> 'Terminated' AND [IsDeleted] = 0");
 
                     b.HasIndex("SellerOrLandlordId");
 
@@ -1258,9 +1263,9 @@ namespace RentFlow.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("RentFlow.Domain.Entities.Deals.RequestEntity", "Request")
-                        .WithOne()
-                        .HasForeignKey("RentFlow.Domain.Entities.Deals.ContractEntity", "RequestId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("RentFlow.Domain.Entities.Identity.UserEntity", "SellerOrLandlord")

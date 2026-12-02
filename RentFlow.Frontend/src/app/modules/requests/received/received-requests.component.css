@@ -72,6 +72,9 @@ h2, p, dl, dd { margin: 0; }
 .pg--gap { cursor: default; color: var(--muted); }
 .pg:disabled { opacity: .35; cursor: not-allowed; }
 
+.chip--link { text-decoration: none; }
+.chip--link { text-decoration: none; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .req { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }

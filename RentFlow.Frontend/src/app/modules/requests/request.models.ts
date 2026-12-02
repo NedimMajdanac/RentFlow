@@ -138,6 +138,7 @@ export interface RequestDetails {
   canRespond: boolean;
   canAccept: boolean;
   acceptBlockedReason: string | null;
+  canCreateContract: boolean;
   contractId: number | null;
   listing: RequestListing;
   requester: RequestParty;

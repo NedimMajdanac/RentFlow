@@ -82,6 +82,9 @@ a.req__title:hover { color: var(--blue); text-decoration: underline; }
 .pg--gap { cursor: default; color: var(--muted); }
 .pg:disabled { opacity: .35; cursor: not-allowed; }
 
+.chip--link { text-decoration: none; } 
+.chip--link:hover { background: #d6e3fb; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
   .req { grid-template-columns: 120px minmax(0, 1fr); }

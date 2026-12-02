@@ -16,9 +16,10 @@ public class ContractConfiguration : IEntityTypeConfiguration<ContractEntity>
         b.Property(x => x.ContractType).HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
 
-        b.HasOne(x => x.Request).WithOne()
-            .HasForeignKey<ContractEntity>(x => x.RequestId).OnDelete(DeleteBehavior.Restrict);
-        b.HasIndex(x => x.RequestId).IsUnique();
+
+        b.HasIndex(x => x.RequestId)
+            .IsUnique()
+            .HasFilter("[Status] <> 'Terminated' AND [IsDeleted] = 0");
 
         b.HasOne(x => x.SellerOrLandlord).WithMany()
             .HasForeignKey(x => x.SellerOrLandlordId).OnDelete(DeleteBehavior.Restrict);
@@ -26,5 +27,7 @@ public class ContractConfiguration : IEntityTypeConfiguration<ContractEntity>
             .HasForeignKey(x => x.BuyerOrTenantId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Currency).WithMany()
             .HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Restrict);
+        
+        b.Property(x => x.Deposit).HasPrecision(18, 2);
     }
 }
