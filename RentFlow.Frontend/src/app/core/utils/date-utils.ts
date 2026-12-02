@@ -26,3 +26,21 @@ export function daysBetween(start: string, end: string): number {
   };
   return Math.round((toUtc(end) - toUtc(start)) / 86_400_000);
 }
+
+
+export function monthsBetween(start: string, end: string): number {
+  const [sy, sm, sd] = start.split('-').map(Number);
+  const [ey, em, ed] = end.split('-').map(Number);
+  let months = (ey - sy) * 12 + em - sm;
+  if (ed > sd) months++;
+  return Math.max(1, months);
+}
+
+
+export function plural(count: number, one: string, few: string, many: string): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
