@@ -5,7 +5,7 @@ using RentFlow.Domain.Enums;
 
 namespace RentFlow.Application.Modules.Contracts.Queries.GetMyContractsSummary;
 
-public sealed record GetMyContractsSummaryQuery(int? PropertyId = null) : IRequest<GetMyContractsSummaryQueryDto>;
+public sealed record GetMyContractsSummaryQuery(int? PropertyId = null, ContractType? Type = null) : IRequest<GetMyContractsSummaryQueryDto>;
 
 public sealed class GetMyContractsSummaryQueryDto
 {

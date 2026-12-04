@@ -24,6 +24,7 @@ public sealed class GetMyContractsQueryHandler(IAppDbContext ctx, IAppCurrentUse
         };
 
         if (request.Status is { } status) query = query.Where(c => c.Status == status);
+        if (request.Type is { } type) query = query.Where(c => c.ContractType == type);
         if (request.PropertyId is { } propertyId) query = query.Where(c => c.Request.Listing.PropertyId == propertyId);
 
         var total = await query.CountAsync(ct);
