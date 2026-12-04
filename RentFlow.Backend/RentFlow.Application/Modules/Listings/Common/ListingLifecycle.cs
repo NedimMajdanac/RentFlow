@@ -4,6 +4,7 @@ using RentFlow.Application.Common;
 using RentFlow.Application.Modules.Contracts.Common;
 using RentFlow.Application.Modules.Properties.Common;
 using RentFlow.Application.Modules.Requests.Common;
+using RentFlow.Application.Modules.Sales.Common;
 using RentFlow.Domain.Entities;
 using RentFlow.Domain.Entities.Deals;
 using RentFlow.Domain.Enums;
@@ -20,6 +21,8 @@ public interface IListingLifecycle
     Task<ListingStatus> ApplyContractAsync(ContractEntity contract, ContractAction action, CancellationToken ct);
     Task<ListingStatus> AcceptRequestAsync(RequestEntity request, int actorId, string? note, CancellationToken ct);
     Task<ListingStatus> CloseRequestAsync(RequestEntity request, RequestAction action, int actorId, string? note, CancellationToken ct);
+    /// <summary>Records a completed sale: the contract becomes Completed and the listing Sold, in one transaction.</summary>
+    Task<ListingStatus> CompleteSaleAsync(ContractEntity contract, DateOnly transactionDate, CancellationToken ct);
 }
 
 public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : IListingLifecycle
@@ -130,20 +133,14 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
                 break;
 
             case ContractAction.Complete:
-                if (type == ContractType.Rent)
-                {
-                    if (contract.EndDate is null || contract.EndDate > today)
-                        throw Problems.Invalid("status", "Najam još traje. Za raniji prekid koristite raskid ugovora.");
-                    listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.RentalEnded) ?? Inconsistent();
-                }
-                else
-                {
-                    var paid = await ctx.Transactions.AnyAsync(
-                        t => t.ContractId == contract.Id && !t.IsDeleted && t.Status == TransactionStatus.Completed, ct);
-                    if (!paid)
-                        throw Problems.Invalid("status", "Kupoprodaja se ne može završiti bez evidentirane uplate.");
-                    listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.SaleCompleted) ?? Inconsistent();
-                }
+                if (type == ContractType.Sale)
+                    throw Problems.Invalid("status", "Kupoprodaja se završava evidentiranjem prodaje (POST /api/sales/{id}/complete).");
+
+                if (contract.EndDate is null || contract.EndDate > today)
+                    throw Problems.Invalid("status", "Najam još traje. Za raniji prekid koristite raskid ugovora.");
+
+                listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.RentalEnded) ?? Inconsistent();
+                contract.CompletedOn = today;
                 break;
 
             case ContractAction.Terminate:
@@ -168,4 +165,37 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
 
     private static ListingStatus Inconsistent() =>
         throw Problems.Invalid("status", "Status oglasa ne odgovara statusu ugovora. Obratite se administratoru.");
+
+    public async Task<ListingStatus> CompleteSaleAsync(ContractEntity contract, DateOnly transactionDate, CancellationToken ct)
+    {
+        var request = contract.Request;
+        var listing = request.Listing;
+        var today = DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+
+        if (contract.ContractType != ContractType.Sale || listing.ListingType != ListingType.Sale)
+            throw Problems.Invalid("status", "Ovo nije ugovor o kupoprodaji.");
+
+        var next = ContractStatusRules.Apply(contract.Status, ContractAction.Complete)
+            ?? throw Problems.Invalid("status", "Prodaju je moguće evidentirati samo za aktivan ugovor. Prvo aktivirajte ugovor.");
+
+        if (request.Status != RequestStatus.Accepted)
+            throw Problems.Invalid("status", "Zahtjev za kupovinu nije prihvaćen.");
+
+        var problems = SaleTermsRules.ValidateTransactionDate(
+            transactionDate, DateOnly.FromDateTime(request.CreatedAtUtc), today);
+        if (problems.Count > 0)
+            throw new FluentValidation.ValidationException(
+                problems.Select(p => new FluentValidation.Results.ValidationFailure(p.Field, p.Message)));
+
+        var conflict = await ctx.FindContractConflictAsync(
+            listing.PropertyId, ContractType.Sale, null, null, contract.Id, ct);
+        if (conflict is not null) throw Problems.Conflict(conflict);
+
+        var sold = ListingStatusRules.Next(listing.Status, ListingEvent.SaleCompleted) ?? Inconsistent();
+
+        contract.Status = next;
+        contract.CompletedOn = transactionDate;
+        listing.Status = sold;   
+        return listing.Status;
+    }
 }
