@@ -37,5 +37,7 @@ public sealed class GetRequestByIdQueryDto
     public required RequestPartyDto Owner { get; init; }
     /// <summary>The owner can create a rental contract now (accepted rental request, reserved listing, no contract yet).</summary>
     public required bool CanCreateContract { get; init; }
+    /// <summary>The owner can record a sale now (accepted purchase request, reserved listing, no contract yet).</summary>
+    public required bool CanCreateSale { get; init; }
 }
 
