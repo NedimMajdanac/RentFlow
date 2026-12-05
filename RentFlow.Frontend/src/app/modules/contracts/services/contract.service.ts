@@ -13,6 +13,7 @@ import {
   ContractTermsBody,
   CreateContractBody,
 } from '../contract.models';
+import { ListingKind } from '../../properties/property.models';
 
 @Injectable({ providedIn: 'root' })
 export class ContractService {
@@ -30,13 +31,15 @@ export class ContractService {
   mine(q: ContractListQuery): Observable<PagedResult<ContractListItem>> {
     let params = new HttpParams().set('pageNumber', q.pageNumber).set('pageSize', q.pageSize).set('role', q.role);
     if (q.status) params = params.set('status', q.status);
+    if (q.type) params = params.set('type', q.type);
     if (q.propertyId !== null) params = params.set('propertyId', q.propertyId);
     return this.http.get<PagedResult<ContractListItem>>(`${this.base}/my`, { params });
   }
 
-  summary(propertyId: number | null): Observable<ContractSummary> {
+  summary(propertyId: number | null, type: ListingKind | null = null): Observable<ContractSummary> {
     let params = new HttpParams();
     if (propertyId !== null) params = params.set('propertyId', propertyId);
+    if (type) params = params.set('type', type);
     return this.http.get<ContractSummary>(`${this.base}/my/summary`, { params });
   }
 

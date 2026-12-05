@@ -55,6 +55,7 @@ export interface ContractListQuery {
   propertyId: number | null;
   pageNumber: number;
   pageSize: number;
+  type: ListingKind | null;
 }
 
 export interface ContractSummary {
