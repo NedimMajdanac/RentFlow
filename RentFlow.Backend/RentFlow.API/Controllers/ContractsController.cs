@@ -9,6 +9,7 @@ using RentFlow.Application.Modules.Contracts.Common;
 using RentFlow.Application.Modules.Contracts.Queries.GetContractById;
 using RentFlow.Application.Modules.Contracts.Queries.GetMyContracts;
 using RentFlow.Application.Modules.Contracts.Queries.GetMyContractsSummary;
+using RentFlow.Domain.Enums;
 
 namespace RentFlow.WebApi.Controllers;
 
@@ -48,8 +49,9 @@ public sealed class ContractsController(ISender mediator) : ControllerBase
         => mediator.Send(query, ct);
 
     [HttpGet("my/summary")]
-    public Task<GetMyContractsSummaryQueryDto> GetMySummary([FromQuery] int? propertyId, CancellationToken ct)
-        => mediator.Send(new GetMyContractsSummaryQuery(propertyId), ct);
+    public Task<GetMyContractsSummaryQueryDto> GetMySummary(
+    [FromQuery] int? propertyId, [FromQuery] ContractType? type, CancellationToken ct)
+        => mediator.Send(new GetMyContractsSummaryQuery(propertyId, type), ct);
 
     [HttpGet("{id:int}")]
     public Task<GetContractByIdQueryDto> GetById(int id, CancellationToken ct)

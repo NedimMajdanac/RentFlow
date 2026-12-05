@@ -209,6 +209,9 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int>("BuyerOrTenantId")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly?>("CompletedOn")
+                        .HasColumnType("date");
+
                     b.Property<string>("ContractType")
                         .IsRequired()
                         .HasMaxLength(20)

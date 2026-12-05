@@ -16,6 +16,7 @@ public sealed class GetMyContractsQuery : IRequest<PageResult<GetMyContractsQuer
     public int? PropertyId { get; init; }   
     public int PageNumber { get; init; } = 1;
     public int PageSize { get; init; } = 10;
+    public ContractType? Type { get; init; }
 }
 
 public sealed class GetMyContractsQueryValidator : AbstractValidator<GetMyContractsQuery>

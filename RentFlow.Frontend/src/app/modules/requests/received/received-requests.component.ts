@@ -218,4 +218,7 @@ export class ReceivedRequestsComponent implements OnInit {
   hideBroken(event: Event): void {
     (event.target as HTMLElement).style.visibility = 'hidden';
   }
+  agreementLink(r: ReceivedRequest): (string | number)[] {
+    return r.listing.listingType === 'Sale' ? ['/contracts/sales', r.contractId!] : ['/contracts', r.contractId!];
+  }
 }

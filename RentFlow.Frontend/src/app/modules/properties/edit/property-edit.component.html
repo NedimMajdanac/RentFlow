@@ -335,9 +335,13 @@
         }
 
         <!-- ================= PLACEHOLDER TABS ================= -->
-   @default {
-  <app-contracts-list [propertyId]="p.id" [showRole]="false" />
-}
+      @default {
+        <h3 class="sub-h">Najam</h3>
+        <app-contracts-list [propertyId]="p.id" [type]="'Rent'" [showRole]="false" [embedded]="true" />
+
+        <h3 class="sub-h">Kupoprodaja</h3>
+        <app-sales-list [propertyId]="p.id" [showRole]="false" [embedded]="true" />
+      }
       }
     </div>
 

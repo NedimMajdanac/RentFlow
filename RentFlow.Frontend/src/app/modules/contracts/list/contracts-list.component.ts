@@ -7,7 +7,7 @@ import { extractFieldErrors } from '../../../core/http/api-error';
 import { daysBetween, formatDateOnly, plural } from '../../../core/utils/date-utils';
 import { formatMoney } from '../../../core/utils/money';
 import { mediaUrl } from '../../../core/utils/media-url';
-import { PROPERTY_TYPE_OPTIONS } from '../../properties/property.models';
+import { PROPERTY_TYPE_OPTIONS, ListingKind } from '../../properties/property.models';
 import {
   CONTRACT_STATUS_HINTS,
   CONTRACT_STATUS_LABELS,
@@ -83,6 +83,9 @@ export class ContractsListComponent implements OnInit {
 
   private readonly reload$ = new Subject<void>();
 
+  readonly type = input<ListingKind | null>(null);
+  readonly embedded = input(false);
+
   constructor() {
     this.reload$
       .pipe(
@@ -94,6 +97,7 @@ export class ContractsListComponent implements OnInit {
           this.api
             .mine({
               status: this.status(),
+              type: this.type(),
               role: this.role(),
               propertyId: this.propertyId(),
               pageNumber: this.page(),
@@ -135,7 +139,7 @@ export class ContractsListComponent implements OnInit {
   }
 
   private loadSummary(): void {
-    this.api.summary(this.propertyId()).subscribe({
+    this.api.summary(this.propertyId(), this.type()).subscribe({
       next: (s) => this.summary.set(s),
       error: () => {}, 
     });

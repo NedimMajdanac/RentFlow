@@ -143,6 +143,7 @@ export interface RequestDetails {
   listing: RequestListing;
   requester: RequestParty;
   owner: RequestParty;
+  canCreateSale: boolean;
 }
 
 export interface DecisionResult {

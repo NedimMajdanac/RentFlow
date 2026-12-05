@@ -132,7 +132,12 @@ namespace RentFlow.Application.Modules.Requests.Queries.GetRequestById
                     && x.Listing.ListingType == ListingType.Rent
                     && x.Listing.Status == ListingStatus.Reserved
                     && !x.HasAnyContract,
-             };
+                CanCreateSale = (isOwner || isAdmin) && !isRequester
+                    && x.Status == RequestStatus.Accepted
+                    && x.Listing.ListingType == ListingType.Sale
+                    && x.Listing.Status == ListingStatus.Reserved
+                    && !x.HasAnyContract,
+            };
         }
 
         private static RequestPartyDto Party(int id, string first, string last, bool verified, string? image,

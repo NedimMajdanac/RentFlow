@@ -190,4 +190,7 @@ export class MyRequestsComponent {
     const days = daysBetween(r.desiredStartDate, r.desiredEndDate);
     return `${formatDateOnly(r.desiredStartDate)} – ${formatDateOnly(r.desiredEndDate)} (${days} ${days % 10 === 1 && days % 100 !== 11 ? 'dan' : 'dana'})`;
   }
+  agreementLink(r: MyRequest): (string | number)[] {
+    return r.listing.listingType === 'Sale' ? ['/contracts/sales', r.contractId!] : ['/contracts', r.contractId!];
+  }
 }

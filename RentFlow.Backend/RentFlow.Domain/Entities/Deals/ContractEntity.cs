@@ -31,4 +31,6 @@ public class ContractEntity : BaseEntity
     public ICollection<RentInstallmentEntity> Installments { get; set; } = new List<RentInstallmentEntity>();
     public ICollection<TransactionEntity> Transactions { get; set; } = new List<TransactionEntity>();
     public decimal? Deposit { get; set; }
+    
+    public DateOnly? CompletedOn { get; set; }
 }

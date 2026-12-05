@@ -17,6 +17,8 @@ namespace RentFlow.Application.Modules.Contracts.Queries.GetMyContractsSummary
             if (query.PropertyId is { } propertyId)
                 contracts = contracts.Where(c => c.Request.Listing.PropertyId == propertyId);
 
+            if (query.Type is { } type) contracts = contracts.Where(c => c.ContractType == type);
+
             var counts = await contracts
                 .GroupBy(c => c.Status)
                 .Select(g => new { Status = g.Key, Count = g.Count() })
