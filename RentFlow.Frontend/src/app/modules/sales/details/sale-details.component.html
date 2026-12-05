@@ -1,0 +1,201 @@
+<div class="page">
+  @if (loading()) {
+    <div class="skeleton" aria-busy="true" aria-label="Učitavanje kupoprodaje">
+      <div class="sk sk--title"></div>
+      <div class="sk sk--block"></div>
+      <div class="sk sk--block"></div>
+    </div>
+  } @else if (error() === 'notFound') {
+    <div class="state">
+      <h1>Kupoprodaja nije pronađena</h1>
+      <p>Kupoprodaja ne postoji ili nemate pravo da je vidite.</p>
+      <a class="btn" routerLink="/contracts/sales">Nazad na kupoprodaje</a>
+    </div>
+  } @else if (error() === 'failed') {
+    <div class="state state--error">
+      <h1>Kupoprodaja se nije mogla učitati</h1>
+      <p>Provjerite vezu i pokušajte ponovo.</p>
+      <button type="button" class="btn" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (details(); as d) {
+    <!-- HEADER -->
+    <header class="head">
+      <div>
+        <h1>
+          Kupoprodaja
+          <span [class]="'chip chip--' + d.status">{{ statusLabel(d.status) }}</span>
+        </h1>
+        <p>{{ d.property.title }}</p>
+      </div>
+      <a class="back" routerLink="/contracts/sales"><app-icon name="chevron-left" [size]="18" /> Sve kupoprodaje</a>
+    </header>
+
+    <div class="layout">
+      <!-- ============ MAIN ============ -->
+      <div class="main">
+        @if (d.status === 'Completed') {
+          <div class="done-box" role="status">
+            <span class="done-box__icon" aria-hidden="true"><app-icon name="check" [size]="22" /></span>
+            <div>
+              <strong>Prodaja je završena</strong>
+              <span>Datum transakcije: {{ date(d.transactionDate) }}. Nekretnina je prodana i više nije dostupna za nove zahtjeve.</span>
+            </div>
+          </div>
+        }
+
+        <!-- property -->
+        <section class="card">
+          <h2>Nekretnina</h2>
+          <div class="property">
+            <div class="property__img" [style.background-image]="image(d)"></div>
+            <div class="property__text">
+              @if (d.isSeller) {
+                <a class="property__title" [routerLink]="['/my-properties', d.property.propertyId]">{{ d.property.title }}</a>
+              } @else {
+                <span class="property__title">{{ d.property.title }}</span>
+              }
+              <span>{{ d.property.address }}, {{ d.property.cityName }}</span>
+              <small>{{ typeLabel(d) }}</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- terms -->
+        <section class="card">
+          <h2>Uslovi prodaje</h2>
+          <dl class="specs">
+            <div class="spec"><dt>Dogovorena cijena</dt><dd>{{ money(d.price, d.currencyCode) }}</dd></div>
+            <div class="spec"><dt>Valuta</dt><dd>{{ d.currencyCode }}</dd></div>
+            @if (priceDiffers()) {
+              <div class="spec"><dt>Cijena u oglasu</dt><dd>{{ money(d.listingPrice, d.listingCurrencyCode) }}</dd></div>
+            }
+            <div class="spec"><dt>Datum dogovora</dt><dd>{{ date(d.agreementDate) }}</dd></div>
+            <div class="spec">
+              <dt>Datum transakcije</dt>
+              <dd>{{ d.transactionDate ? date(d.transactionDate) : 'Još nije evidentirana' }}</dd>
+            </div>
+            <div class="spec"><dt>Status nekretnine</dt><dd>{{ propertyStatus(d) }}</dd></div>
+          </dl>
+        </section>
+
+        <!-- parties -->
+        <section class="card">
+          <h2>Strane u prodaji</h2>
+          <div class="parties">
+            @for (p of [{ label: 'Prodavac', who: d.seller, me: d.isSeller }, { label: 'Kupac', who: d.buyer, me: d.isBuyer }]; track p.label) {
+              <article class="party">
+                <span class="party__role">{{ p.label }}@if (p.me) { <span class="me">Vi</span> }</span>
+                <div class="person">
+                  <span class="avatar">
+                    {{ initials(p.who.name) }}
+                    @if (avatar(p.who); as src) { <img [attr.src]="src" alt="" (error)="hideBroken($event)" /> }
+                  </span>
+                  <div class="person__text">
+                    <strong>
+                      {{ p.who.name }}
+                      @if (p.who.isVerified) {
+                        <span class="verified" title="Verifikovan profil"><app-icon name="check" [size]="12" /></span>
+                      }
+                    </strong>
+                    <small>{{ memberSince(p.who) }}</small>
+                  </div>
+                </div>
+                @if (p.who.contact; as c) {
+                  <ul class="contact" [attr.aria-label]="'Kontakt: ' + p.label">
+                    @if (c.phone) { <li><span>Telefon</span><a [href]="'tel:' + c.phone">{{ c.phone }}</a></li> }
+                    <li><span>Email</span><a [href]="'mailto:' + c.email">{{ c.email }}</a></li>
+                  </ul>
+                }
+              </article>
+            }
+          </div>
+        </section>
+      </div>
+
+      <!-- ============ ASIDE: status and actions ============ -->
+      <aside class="aside" aria-label="Status i radnje">
+        <div class="card">
+          <h2>Status prodaje</h2>
+          <span [class]="'chip chip--' + d.status">{{ statusLabel(d.status) }}</span>
+          <p class="status-text">{{ statusText(d) }}</p>
+          <small class="muted">Kreirano: {{ created(d) }}</small>
+
+          @if (actionError(); as e) { <div class="alert" role="alert">{{ e }}</div> }
+
+          @if (canEditPrice() || d.canActivate || d.canComplete || d.canTerminate) {
+            <div class="actions">
+              @if (canEditPrice()) {
+                <button type="button" class="btn btn--light" (click)="editOpen.set(true)">Uredi cijenu</button>
+              }
+              @if (d.canActivate) {
+                <button type="button" class="btn" [disabled]="statusBusy()" (click)="ask('activate')">Potvrdi potpisivanje</button>
+              }
+              @if (d.canComplete) {
+                <button type="button" class="btn" [disabled]="statusBusy()" (click)="completeOpen.set(true)">Evidentiraj prodaju</button>
+              }
+              @if (d.canTerminate) {
+                <button type="button" class="btn btn--danger-light" [disabled]="statusBusy()" (click)="ask('terminate')">Raskini dogovor</button>
+              }
+            </div>
+          }
+
+          @if (d.canEdit && !d.listingNegotiable) {
+            <p class="note">Cijena u oglasu nije po dogovoru, pa se dogovorena cijena ne može mijenjati.</p>
+          }
+          @if (activationBlocked()) {
+            <p class="note note--warn">
+              Potvrda potpisivanja trenutno nije moguća. Provjerite da nekretnina nema drugi proces u toku (ugovor o najmu ili druga prodaja).
+            </p>
+          }
+          @if (d.isBuyer && d.status !== 'Completed' && d.status !== 'Terminated') {
+            <p class="note">Prodajom upravlja prodavac. Ovdje možete pratiti njen status.</p>
+          }
+        </div>
+      </aside>
+    </div>
+
+    <!-- EDIT PRICE -->
+    @if (editOpen()) {
+      <app-sale-price-dialog mode="edit"
+                             [saleId]="d.id"
+                             [title]="d.property.title"
+                             [otherPartyLabel]="'Kupac: ' + d.buyer.name"
+                             [initial]="initial()"
+                             [listingPriceText]="money(d.listingPrice, d.listingCurrencyCode)"
+                             (saved)="onPriceSaved()"
+                             (stale)="reload()"
+                             (closed)="editOpen.set(false)" />
+    }
+
+    <!-- RECORD THE SALE -->
+    @if (completeOpen()) {
+      <app-complete-sale-dialog [saleId]="d.id"
+                                [title]="d.property.title"
+                                [priceText]="money(d.price, d.currencyCode)"
+                                [buyerName]="d.buyer.name"
+                                (completed)="onCompleted()"
+                                (stale)="reload()"
+                                (closed)="completeOpen.set(false)" />
+    }
+  }
+</div>
+
+<!-- SIGN / CANCEL CONFIRMATION -->
+@if (confirm(); as c) {
+  <div class="overlay" (click)="cancelConfirm()">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-text" (click)="$event.stopPropagation()">
+      <h2 id="cf-title">{{ c.title }}</h2>
+      <p id="cf-text">{{ c.text }}</p>
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--light" (click)="cancelConfirm()" [disabled]="statusBusy()">Odustani</button>
+        <button type="button" class="btn" [class.btn--danger]="c.danger" (click)="confirmAction()" [disabled]="statusBusy()">
+          {{ statusBusy() ? 'Obrada...' : c.label }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (toast(); as t) {
+  <div class="toast" [class.toast--error]="t.kind === 'error'" role="status" aria-live="polite">{{ t.text }}</div>
+}
