@@ -102,6 +102,12 @@ a.property__title:hover { color: var(--blue); text-decoration: underline; }
 .toast { position: fixed; left: 50%; bottom: 28px; z-index: 400; transform: translateX(-50%); padding: 12px 20px; border-radius: 10px; background: #12805c; color: #fff; font-size: 14px; font-weight: 500; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
 .toast--error { background: var(--danger); }
 
+/* banner shown above the details of a completed sale */
+.done-box { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; border: 1px solid #bfe7cf; border-radius: 14px; background: #e3f6ec; }
+.done-box__icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #16a34a; color: #fff; }
+.done-box div { display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.5; color: #12805c; }
+.done-box strong { color: #14213d; font-size: 16px; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
   .page { padding: 24px 24px 48px; }

@@ -175,6 +175,17 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'contracts/sales',
+        data: { title: 'Ugovori' },
+        loadComponent: () => import('./modules/sales/list/sales-page.component').then((m) => m.SalesPageComponent),
+      },
+      {
+        path: 'contracts/sales/:id',
+        data: { title: 'Ugovori' },
+        loadComponent: () =>
+          import('./modules/sales/details/sale-details.component').then((m) => m.SaleDetailsComponent),
+      },
+      {
         path: 'contracts',
         data: { title: 'Ugovori' },
         loadComponent: () =>

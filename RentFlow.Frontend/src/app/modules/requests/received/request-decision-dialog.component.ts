@@ -19,6 +19,9 @@ import { RequestService } from '../services/request.service';
 import { Router } from '@angular/router';
 import { ContractTermsDialogComponent } from '../../contracts/terms/contract-terms-dialog.component';
 import { TermsInitial } from '../../contracts/contract.models';
+import { SalePriceDialogComponent } from '../../sales/price/sale-price-dialog.component';
+import { SaleInitial } from '../../sales/sale.models';
+
 
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])';
@@ -29,7 +32,7 @@ type Intent = 'accept' | 'reject';
 @Component({
   selector: 'app-request-decision-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, ContractTermsDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, IconComponent, ContractTermsDialogComponent, SalePriceDialogComponent],
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dec-title"
@@ -56,17 +59,26 @@ type Intent = 'accept' | 'reject';
           </div>
         } @else if (details(); as d) {
 
-        @if (d.canCreateContract) {
+         @if (d.canCreateContract) {
           <section class="decide">
             <p class="muted note">Zahtjev je prihvaćen, a oglas je rezervisan. Napravite ugovor o najmu s najmoprimcem.</p>
             <div class="actions">
               <button type="button" class="btn" (click)="contractOpen.set(true)">Napravi ugovor o najmu</button>
             </div>
           </section>
+        } @else if (d.canCreateSale) {
+          <section class="decide">
+            <p class="muted note">Zahtjev za kupovinu je prihvaćen, a oglas je rezervisan. Evidentirajte dogovor o prodaji s kupcem.</p>
+            <div class="actions">
+              <button type="button" class="btn" (click)="saleOpen.set(true)">Evidentiraj prodaju</button>
+            </div>
+          </section>
         } @else if (d.contractId) {
           <section class="decide">
             <div class="actions">
-              <a class="btn btn--light" [routerLink]="['/contracts', d.contractId]">Pogledaj ugovor</a>
+              <a class="btn btn--light" [routerLink]="agreementLink(d)">
+                {{ d.listing.listingType === 'Sale' ? 'Pogledaj prodaju' : 'Pogledaj ugovor' }}
+              </a>
             </div>
           </section>
         }
@@ -207,6 +219,19 @@ type Intent = 'accept' | 'reject';
                                (closed)="closeContractDialog()" />
   }
 }
+  @if (saleOpen()) {
+  @if (details(); as d) {
+    <app-sale-price-dialog mode="create"
+                           [requestId]="d.id"
+                           [title]="d.listing.title"
+                           [otherPartyLabel]="'Kupac: ' + d.requester.name"
+                           [initial]="saleInitial()"
+                           [listingPriceText]="price(d)"
+                           (saved)="onSaleCreated($event)"
+                           (stale)="decided.emit(); reload()"
+                           (closed)="closeSaleDialog()" />
+  }
+}
   `,
   styles: `
     :host { color: #14213d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
@@ -330,6 +355,27 @@ export class RequestDecisionDialogComponent implements OnInit {
 
   readonly contractOpen = signal(false);
 
+  readonly saleOpen = signal(false);
+
+  readonly saleInitial = computed<SaleInitial>(() => {
+    const d = this.details();
+    return { price: d ? String(d.listing.price) : '', currencyId: null, currencyCode: d?.listing.currencyCode ?? null };
+  });
+
+  onSaleCreated(id: number): void {
+    this.decided.emit();
+    this.router.navigate(['/contracts/sales', id]);
+  }
+
+  closeSaleDialog(): void {
+    this.saleOpen.set(false);
+    this.document.body.style.overflow = 'hidden'; // the sale form unlocked the page scroll, this dialog is still open
+  }
+
+  agreementLink(d: RequestDetails): (string | number)[] {
+    return d.listing.listingType === 'Sale' ? ['/contracts/sales', d.contractId!] : ['/contracts', d.contractId!];
+  }
+
   constructor() {
     const opener = this.document.activeElement as HTMLElement | null;
     this.document.body.style.overflow = 'hidden';
@@ -360,7 +406,7 @@ export class RequestDecisionDialogComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.contractOpen()) return; 
+    if (this.contractOpen() || this.saleOpen()) return; // the open form handles its own Escape
     this.close();
   }
 

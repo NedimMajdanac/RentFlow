@@ -1,24 +1,26 @@
 <section class="list-wrap" [attr.aria-busy]="loading()">
-  <!-- status filter with counters -->
-  <div class="bar">
-    <div class="pills" role="group" aria-label="Filtriranje ugovora po statusu">
-      @for (p of pills(); track p.key) {
-        <button type="button" class="pill" [class.pill--on]="status() === p.key"
-                [attr.aria-pressed]="status() === p.key" (click)="setStatus(p.key)">
-          {{ p.label }}
-          @if (p.count !== undefined) { <span class="pill__count">{{ p.count }}</span> }
-        </button>
+  @if (!(embedded() && showEmptyAll())) {
+    <!-- status filter with counters -->
+    <div class="bar">
+      <div class="pills" role="group" aria-label="Filtriranje ugovora po statusu">
+        @for (p of pills(); track p.key) {
+          <button type="button" class="pill" [class.pill--on]="status() === p.key"
+                  [attr.aria-pressed]="status() === p.key" (click)="setStatus(p.key)">
+            {{ p.label }}
+            @if (p.count !== undefined) { <span class="pill__count">{{ p.count }}</span> }
+          </button>
+        }
+      </div>
+
+      @if (showRole()) {
+        <select class="role" aria-label="Moja uloga u ugovoru" [value]="role()" (change)="onRole($event)">
+          <option value="Any">Sve uloge</option>
+          <option value="Landlord">Kao zakupodavac</option>
+          <option value="Tenant">Kao najmoprimac</option>
+        </select>
       }
     </div>
-
-    @if (showRole()) {
-      <select class="role" aria-label="Moja uloga u ugovoru" [value]="role()" (change)="onRole($event)">
-        <option value="Any">Sve uloge</option>
-        <option value="Landlord">Kao zakupodavac</option>
-        <option value="Tenant">Kao najmoprimac</option>
-      </select>
-    }
-  </div>
+  }
 
   @if (error()) {
     <div class="state state--error">
@@ -28,17 +30,21 @@
   } @else if (loading() && !items().length) {
     <div class="state"><p>Učitavanje ugovora...</p></div>
   } @else if (showEmptyAll()) {
-    <div class="state">
-      <h2>Još nemate ugovora</h2>
-      <p>
-        @if (propertyId() !== null) {
-          Za ovu nekretninu još nema ugovora. Ugovor se pravi iz prihvaćenog zahtjeva za najam.
-        } @else {
-          Ugovori o najmu pojavit će se ovdje kad prihvatite zahtjev za najam i napravite ugovor.
-        }
-      </p>
-      <a class="btn" routerLink="/requests/received">Primljeni zahtjevi</a>
-    </div>
+    @if (embedded()) {
+      <p class="empty-line">Nema ugovora o najmu za ovu nekretninu.</p>
+    } @else {
+      <div class="state">
+        <h2>Još nemate ugovora o najmu</h2>
+        <p>
+          @if (propertyId() !== null) {
+            Za ovu nekretninu još nema ugovora. Ugovor se pravi iz prihvaćenog zahtjeva za najam.
+          } @else {
+            Ugovori o najmu pojavit će se ovdje kad prihvatite zahtjev za najam i napravite ugovor.
+          }
+        </p>
+        <a class="btn" routerLink="/requests/received">Primljeni zahtjevi</a>
+      </div>
+    }
   } @else if (showNoResults()) {
     <div class="state">
       <h2>Nema rezultata</h2>

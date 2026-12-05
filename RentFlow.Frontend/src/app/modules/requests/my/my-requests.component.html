@@ -97,7 +97,11 @@
             <div class="req__side">
               <span [class]="'chip chip--' + r.status">{{ statusLabel(r.status) }}</span>
               <small class="hint">{{ statusHint(r.status) }}</small>
-              @if (r.contractId) { <a class="chip chip--contract chip--link" [routerLink]="['/contracts', r.contractId]">Ugovor je kreiran</a> }
+              @if (r.contractId) {
+                <a class="chip chip--contract chip--link" [routerLink]="agreementLink(r)">
+                  {{ r.listing.listingType === 'Sale' ? 'Prodaja je evidentirana' : 'Ugovor je kreiran' }}
+                </a>
+              }
               <strong class="price">{{ price(r) }}@if (r.listing.listingType === 'Rent') {<small> / mj.</small>}</strong>
             </div>
           </li>
