@@ -1,4 +1,5 @@
 ﻿using RentFlow.Application.Modules.Contracts.Common;
+using RentFlow.Application.Modules.Contracts.Documents;
 using RentFlow.Application.Modules.Properties.Common;
 using RentFlow.Application.Modules.Requests.Common;
 using RentFlow.Domain.Enums;
@@ -109,7 +110,8 @@ namespace RentFlow.Application.Modules.Sales.Queries.GetSaleById
                 CanTerminate = manage && (draft || active),
                 Property = x.Property,
                 Seller = Party(x.S.Id, x.S.Firstname, x.S.Lastname, x.S.IsVerified, x.S.ProfileImageUrl, x.S.CreatedAtUtc, x.S.Phone, x.S.Email),
-                Buyer = Party(x.B.Id, x.B.Firstname, x.B.Lastname, x.B.IsVerified, x.B.ProfileImageUrl, x.B.CreatedAtUtc, x.B.Phone, x.B.Email)
+                Buyer = Party(x.B.Id, x.B.Firstname, x.B.Lastname, x.B.IsVerified, x.B.ProfileImageUrl, x.B.CreatedAtUtc, x.B.Phone, x.B.Email),
+                DocumentNumber = ContractDocumentNumber.For(ContractType.Sale, x.Id),
             };
         }
 
