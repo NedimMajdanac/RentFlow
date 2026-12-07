@@ -137,6 +137,11 @@
                 <button type="button" class="btn btn--danger-light" [disabled]="statusBusy()" (click)="ask('terminate')">Raskini dogovor</button>
               }
             </div>
+            <app-contract-document-card kind="sale"
+                            [contractId]="d.id"
+                            [documentNumber]="d.documentNumber"
+                            [status]="d.status"
+                            (unavailable)="retry()" />
           }
 
           @if (d.canEdit && !d.listingNegotiable) {
