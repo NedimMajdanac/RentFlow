@@ -7,6 +7,7 @@ using RentFlow.Application.Modules.Contracts.Commands.CreateContract;
 using RentFlow.Application.Modules.Contracts.Commands.UpdateContract;
 using RentFlow.Application.Modules.Contracts.Common;
 using RentFlow.Application.Modules.Contracts.Queries.GetContractById;
+using RentFlow.Application.Modules.Contracts.Queries.GetContractPdf;
 using RentFlow.Application.Modules.Contracts.Queries.GetMyContracts;
 using RentFlow.Application.Modules.Contracts.Queries.GetMyContractsSummary;
 using RentFlow.Domain.Enums;
@@ -56,4 +57,16 @@ public sealed class ContractsController(ISender mediator) : ControllerBase
     [HttpGet("{id:int}")]
     public Task<GetContractByIdQueryDto> GetById(int id, CancellationToken ct)
         => mediator.Send(new GetContractByIdQuery(id), ct);
+
+    /// <summary>Downloads the contract (rental or sale) as a PDF. Parties and admins only.</summary>
+    [HttpGet("{id:int}/pdf")]
+    [Produces("application/pdf")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPdf(int id, CancellationToken ct)
+    {
+        var file = await mediator.Send(new GetContractPdfQuery(id), ct);
+        Response.Headers.CacheControl = "no-store";  
+        return File(file.Content, file.ContentType, file.FileName);
+    }
 }
