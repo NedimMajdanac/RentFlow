@@ -122,6 +122,11 @@
                 <button type="button" class="btn btn--danger-light" [disabled]="statusBusy()" (click)="ask('terminate')">Raskini ugovor</button>
               }
             </div>
+            <app-contract-document-card kind="rent"
+                            [contractId]="d.id"
+                            [documentNumber]="d.documentNumber"
+                            [status]="d.status"
+                            (unavailable)="retry()" />
           }
 
           @if (activationBlocked()) {

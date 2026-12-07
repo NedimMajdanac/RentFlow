@@ -2,11 +2,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Contracts.Queries.GetContractPdf;
 using RentFlow.Application.Modules.Sales.Commands.CompleteSale;
 using RentFlow.Application.Modules.Sales.Commands.CreateSale;
 using RentFlow.Application.Modules.Sales.Commands.UpdateSale;
 using RentFlow.Application.Modules.Sales.Queries.GetMySales;
 using RentFlow.Application.Modules.Sales.Queries.GetSaleById;
+using RentFlow.Domain.Enums;
 
 namespace RentFlow.API.Controllers;
 
@@ -40,4 +42,16 @@ public sealed class SalesController(ISender mediator) : ControllerBase
     [HttpGet("{id:int}")]
     public Task<GetSaleByIdQueryDto> GetById(int id, CancellationToken ct)
         => mediator.Send(new GetSaleByIdQuery(id), ct);
+
+    /// <summary>Downloads the sale contract as a PDF. Seller, buyer and admins only.</summary>
+    [HttpGet("{id:int}/pdf")]
+    [Produces("application/pdf")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetPdf(int id, CancellationToken ct)
+    {
+        var file = await mediator.Send(new GetContractPdfQuery(id, ContractType.Sale), ct);
+        Response.Headers.CacheControl = "no-store";
+        return File(file.Content, file.ContentType, file.FileName);
+    }
 }

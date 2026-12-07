@@ -37,6 +37,7 @@ const ICONS: Record<string, string> = {
     file: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',
     cash: 'M2 7h20v10H2z M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z M6 10v.01 M18 14v.01',
     refresh: 'M21 12a9 9 0 1 1-3-6.7 M21 3v6h-6',
+    download: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3',
 };
 
 /** Picks an icon for an amenity by its name (diacritics and case are ignored). Unknown names get a check mark. */

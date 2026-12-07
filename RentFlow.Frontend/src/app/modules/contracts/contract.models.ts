@@ -92,6 +92,8 @@ export interface ContractDetails {
   property: ContractProperty;
   landlord: RequestParty;
   tenant: RequestParty;
+
+  documentNumber: string;
 }
 
 export interface ContractTermsBody {

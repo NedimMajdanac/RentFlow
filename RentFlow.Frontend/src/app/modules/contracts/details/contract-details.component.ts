@@ -19,6 +19,7 @@ import {
 } from '../contract.models';
 import { ContractService } from '../services/contract.service';
 import { ContractTermsDialogComponent } from '../terms/contract-terms-dialog.component';
+import { ContractDocumentCardComponent } from '../document/contract-document-card.component';
 
 type Action = 'activate' | 'complete' | 'terminate';
 
@@ -35,7 +36,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 @Component({
   selector: 'app-contract-details',
   standalone: true,
-  imports: [RouterLink, IconComponent, ContractTermsDialogComponent],
+  imports: [RouterLink, IconComponent, ContractTermsDialogComponent, ContractDocumentCardComponent],
   templateUrl: './contract-details.component.html',
   styleUrl: './contract-details.component.css',
 })

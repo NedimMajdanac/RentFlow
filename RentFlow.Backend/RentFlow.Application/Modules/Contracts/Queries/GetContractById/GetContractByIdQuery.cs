@@ -38,5 +38,6 @@ public sealed class GetContractByIdQueryDto
     public required ContractPropertyDto Property { get; init; }
     public required RequestPartyDto Landlord { get; init; }
     public required RequestPartyDto Tenant { get; init; }
+    public required string DocumentNumber { get; init; }
 }
 

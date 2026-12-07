@@ -15,6 +15,7 @@ import { CompleteSaleDialogComponent } from '../complete/complete-sale-dialog.co
 import { SalePriceDialogComponent } from '../price/sale-price-dialog.component';
 import { SALE_STATUS_LABELS, SaleDetails, SaleInitial } from '../sale.models';
 import { SaleService } from '../services/sale.service';
+import { ContractDocumentCardComponent } from '../../contracts/document/contract-document-card.component';
 
 type Action = 'activate' | 'terminate';
 
@@ -31,7 +32,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 @Component({
   selector: 'app-sale-details',
   standalone: true,
-  imports: [RouterLink, IconComponent, SalePriceDialogComponent, CompleteSaleDialogComponent],
+  imports: [RouterLink, IconComponent, SalePriceDialogComponent, CompleteSaleDialogComponent, ContractDocumentCardComponent],
   templateUrl: './sale-details.component.html',
   styleUrl: '../../contracts/details/contract-details.component.css',
 })

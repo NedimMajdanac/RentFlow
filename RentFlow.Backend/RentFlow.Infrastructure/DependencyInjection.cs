@@ -1,15 +1,16 @@
-﻿using RentFlow.Application.Abstractions;
-using RentFlow.Infrastructure.Common;
-using RentFlow.Infrastructure.Database;
-using RentFlow.Infrastructure.Database.Seeders;
-using RentFlow.Shared.Constants;
-using RentFlow.Shared.Options;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using RentFlow.Application.Abstractions;
 using RentFlow.Domain.Entities.Identity;
+using RentFlow.Infrastructure.Common;
+using RentFlow.Infrastructure.Database;
+using RentFlow.Infrastructure.Database.Seeders;
+using RentFlow.Infrastructure.Pdf;
+using RentFlow.Shared.Constants;
+using RentFlow.Shared.Options;
 
 namespace RentFlow.Infrastructure;
 
@@ -64,6 +65,8 @@ public static class DependencyInjection
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
         AddExchangeRateProvider(services, configuration);
+
+        services.AddSingleton<IContractPdfGenerator, QuestPdfContractGenerator>();
 
         return services;
     }

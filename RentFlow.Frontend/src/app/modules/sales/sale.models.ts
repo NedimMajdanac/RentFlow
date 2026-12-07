@@ -64,6 +64,8 @@ export interface SaleDetails {
   property: ContractProperty;
   seller: RequestParty;
   buyer: RequestParty;
+
+  documentNumber: string;
 }
 
 export interface SaleTermsBody {

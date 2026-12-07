@@ -37,4 +37,5 @@ public sealed class GetSaleByIdQueryDto
     public required ContractPropertyDto Property { get; init; }
     public required RequestPartyDto Seller { get; init; }
     public required RequestPartyDto Buyer { get; init; }
+    public required string DocumentNumber { get; init; }
 }
