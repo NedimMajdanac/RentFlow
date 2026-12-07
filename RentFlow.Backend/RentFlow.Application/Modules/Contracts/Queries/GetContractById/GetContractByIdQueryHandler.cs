@@ -1,4 +1,5 @@
 ﻿using RentFlow.Application.Modules.Contracts.Common;
+using RentFlow.Application.Modules.Contracts.Documents;
 using RentFlow.Application.Modules.Properties.Common;
 using RentFlow.Application.Modules.Requests.Common;
 using RentFlow.Domain.Enums;
@@ -118,7 +119,8 @@ namespace RentFlow.Application.Modules.Contracts.Queries.GetContractById
                 CanComplete = manage && active && x.ContractType == ContractType.Rent && ended,
                 Property = x.Property,
                 Landlord = Party(x.L.Id, x.L.Firstname, x.L.Lastname, x.L.IsVerified, x.L.ProfileImageUrl, x.L.CreatedAtUtc, x.L.Phone, x.L.Email),
-                Tenant = Party(x.T.Id, x.T.Firstname, x.T.Lastname, x.T.IsVerified, x.T.ProfileImageUrl, x.T.CreatedAtUtc, x.T.Phone, x.T.Email)
+                Tenant = Party(x.T.Id, x.T.Firstname, x.T.Lastname, x.T.IsVerified, x.T.ProfileImageUrl, x.T.CreatedAtUtc, x.T.Phone, x.T.Email),
+                DocumentNumber = ContractDocumentNumber.For(x.ContractType, x.Id),
             };
         }
 
