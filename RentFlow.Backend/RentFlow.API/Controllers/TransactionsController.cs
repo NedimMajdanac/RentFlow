@@ -1,0 +1,59 @@
+﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Transactions.Commands.RecordTransaction;
+using RentFlow.Application.Modules.Transactions.Commands.ResolveTransaction;
+using RentFlow.Application.Modules.Transactions.Common;
+using RentFlow.Application.Modules.Transactions.Queries.GetContractPayments;
+using RentFlow.Application.Modules.Transactions.Queries.GetMyTransactions;
+using RentFlow.Application.Modules.Transactions.Queries.GetMyTransactionsSummary;
+using RentFlow.Application.Modules.Transactions.Queries.GetPaymentQuote;
+using RentFlow.Application.Modules.Transactions.Queries.GetTransactionById;
+
+namespace RentFlow.API.Controllers;
+
+[ApiController]
+[Route("api/transactions")]
+[Authorize]
+public sealed class TransactionsController(ISender mediator) : ControllerBase
+{
+    /// <summary>Optional explanation the receiver leaves with a decision.</summary>
+    public sealed record CustomDecisionBody(string? Note);
+
+    [HttpPost]
+    public async Task<IActionResult> Record(RecordTransactionCommand command, CancellationToken ct)
+    {
+        var result = await mediator.Send(command, ct);
+        return result.AlreadyRecorded ? Ok(result) : CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+    }
+
+    /// <summary>Shows what a payment in another currency comes to (rate valid on the payment date), without saving anything.</summary>
+    [HttpGet("quote")]
+    public Task<PaymentQuoteDto> Quote([FromQuery] GetPaymentQuoteQuery query, CancellationToken ct)
+        => mediator.Send(query, ct);
+
+    [HttpPost("{id:int}/confirm")]
+    public Task<ResolveTransactionCommandDto> Confirm(int id, [FromBody] CustomDecisionBody? body, CancellationToken ct)
+        => mediator.Send(new ResolveTransactionCommand(id, TransactionAction.Confirm, body?.Note), ct);
+
+    [HttpPost("{id:int}/fail")]
+    public Task<ResolveTransactionCommandDto> Fail(int id, [FromBody] CustomDecisionBody? body, CancellationToken ct)
+        => mediator.Send(new ResolveTransactionCommand(id, TransactionAction.Fail, body?.Note), ct);
+
+    [HttpGet("my")]
+    public Task<PageResult<TransactionItemDto>> GetMine([FromQuery] GetMyTransactionsQuery query, CancellationToken ct)
+        => mediator.Send(query, ct);
+
+    [HttpGet("my/summary")]
+    public Task<GetMyTransactionsSummaryQueryDto> GetMySummary(CancellationToken ct)
+        => mediator.Send(new GetMyTransactionsSummaryQuery(), ct);
+
+    [HttpGet("contract/{contractId:int}")]
+    public Task<ContractPaymentsDto> GetForContract(int contractId, CancellationToken ct)
+        => mediator.Send(new GetContractPaymentsQuery(contractId), ct);
+
+    [HttpGet("{id:int}")]
+    public Task<TransactionItemDto> GetById(int id, CancellationToken ct)
+        => mediator.Send(new GetTransactionByIdQuery(id), ct);
+}
