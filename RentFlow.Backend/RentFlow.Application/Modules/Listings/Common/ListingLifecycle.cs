@@ -2,11 +2,14 @@
 using RentFlow.Application.Abstractions;
 using RentFlow.Application.Common;
 using RentFlow.Application.Modules.Contracts.Common;
+using RentFlow.Application.Modules.Contracts.Documents;
 using RentFlow.Application.Modules.Properties.Common;
 using RentFlow.Application.Modules.Requests.Common;
 using RentFlow.Application.Modules.Sales.Common;
+using RentFlow.Application.Modules.Transactions.Common;
 using RentFlow.Domain.Entities;
 using RentFlow.Domain.Entities.Deals;
+using RentFlow.Domain.Entities.Finance;
 using RentFlow.Domain.Enums;
 
 namespace RentFlow.Application.Modules.Listings.Common;
@@ -130,6 +133,7 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
                     listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.RentalStarted) ?? Inconsistent();
                 else if (listing.Status != ListingStatus.Reserved)
                     Inconsistent(); 
+                if (type == ContractType.Rent) await EnsureInstallmentsAsync(contract, ct);
                 break;
 
             case ContractAction.Complete:
@@ -153,6 +157,7 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
                     listing.Status = ListingStatusRules.Next(listing.Status, ListingEvent.ReservationReleased) ?? Inconsistent();
                     request.Status = RequestStatus.Cancelled;
                 }
+                if (type == ContractType.Rent) await CancelFutureInstallmentsAsync(contract, today, ct);
                 break;
         }
 
@@ -187,6 +192,19 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
             throw new FluentValidation.ValidationException(
                 problems.Select(p => new FluentValidation.Results.ValidationFailure(p.Field, p.Message)));
 
+        var paid = await ctx.Transactions
+            .Where(t => t.ContractId == contract.Id && !t.IsDeleted
+                     && t.Purpose == TransactionPurpose.Sale && t.Status == TransactionStatus.Completed)
+            .SumAsync(t => t.OriginalAmount, ct);
+
+        if (!PaymentMath.IsCovered(contract.Amount, paid))
+        {
+            var code = await ctx.Currencies.Where(c => c.Id == contract.CurrencyId).Select(c => c.Code).FirstAsync(ct);
+            throw Problems.Invalid("status",
+                $"Dogovorena cijena nije u potpunosti uplaćena (potvrđeno {ContractTexts.Money(paid, code)} od {ContractTexts.Money(contract.Amount, code)}). " +
+                "Evidentirajte uplate prije završetka prodaje.");
+        }
+
         var conflict = await ctx.FindContractConflictAsync(
             listing.PropertyId, ContractType.Sale, null, null, contract.Id, ct);
         if (conflict is not null) throw Problems.Conflict(conflict);
@@ -197,5 +215,37 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
         contract.CompletedOn = transactionDate;
         listing.Status = sold;   
         return listing.Status;
+    }
+
+    /// <summary>Creates the monthly installments when the rental starts (nothing is created twice).</summary>
+    private async Task EnsureInstallmentsAsync(ContractEntity contract, CancellationToken ct)
+    {
+        if (contract.EndDate is not { } end) return;
+        if (await ctx.RentInstallments.AnyAsync(i => i.ContractId == contract.Id && !i.IsDeleted, ct)) return;
+
+        foreach (var due in InstallmentSchedule.DueDates(contract.StartDate, end))
+            ctx.RentInstallments.Add(new RentInstallmentEntity
+            {
+                ContractId = contract.Id,
+                DueDate = due,
+                Amount = contract.Amount,
+                CurrencyId = contract.CurrencyId,
+                Status = InstallmentStatus.Unpaid
+            });
+    }
+
+    /// <summary>
+    /// After a termination the installments that were not due yet are cancelled, unless a payment is already
+    /// recorded for them. Overdue installments stay unpaid: that money is still owed.
+    /// </summary>
+    private async Task CancelFutureInstallmentsAsync(ContractEntity contract, DateOnly today, CancellationToken ct)
+    {
+        var future = await ctx.RentInstallments
+            .Where(i => i.ContractId == contract.Id && !i.IsDeleted
+                     && i.Status == InstallmentStatus.Unpaid && i.DueDate > today
+                     && !ctx.Transactions.Any(t => t.InstallmentId == i.Id && !t.IsDeleted && t.Status != TransactionStatus.Failed))
+            .ToListAsync(ct);
+
+        foreach (var installment in future) installment.Status = InstallmentStatus.Cancelled;
     }
 }
