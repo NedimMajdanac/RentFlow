@@ -163,6 +163,8 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
             Amount = 900, Currency = bam, Status = ContractStatus.Active
         };
 
+        RentInstallmentEntity? nextUnpaid = null;
+
         for (var i = 0; i < 12; i++)
         {
             var due = startOfRent.AddMonths(i);
@@ -173,6 +175,7 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
                 Status = paid ? InstallmentStatus.Paid : InstallmentStatus.Unpaid
             };
             c1.Installments.Add(inst);
+            if (!paid && nextUnpaid is null) nextUnpaid = inst;
             if (!paid) continue;
 
             var inEur = i == 1;   // second installment is paid in EUR, rest in BAM
@@ -185,9 +188,48 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
                 ExchangeRate = inEur ? eurRate : null,
                 AppliedRate = inEur ? EurToBam : 1m,
                 Status = TransactionStatus.Completed,
-                ExecutedAtUtc = due.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc)
+                ExecutedAtUtc = due.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc),
+                Purpose = TransactionPurpose.Rent,
+                Method = inEur ? PaymentMethod.BankTransfer : PaymentMethod.Cash,
+                PaymentDate = due,
+                ResolvedBy = owner1,
             };
             c1.Transactions.Add(tx);
+
+            c1.Transactions.Add(new TransactionEntity
+            {
+                Payer = tenant1,
+                RecordedBy = owner1,
+                ResolvedBy = owner1,
+                Purpose = TransactionPurpose.Deposit,
+                Method = PaymentMethod.BankTransfer,
+                PaymentDate = startOfRent,
+                OriginalAmount = 900,
+                OriginalCurrency = bam,
+                PaidAmount = 900,
+                PaidCurrency = bam,
+                AppliedRate = 1m,
+                Status = TransactionStatus.Completed,
+                ExecutedAtUtc = startOfRent.ToDateTime(new TimeOnly(9, 0), DateTimeKind.Utc)
+            });
+
+            if (nextUnpaid is not null)
+                c1.Transactions.Add(new TransactionEntity
+                {
+                    Installment = nextUnpaid,
+                    Payer = tenant1,
+                    RecordedBy = tenant1,
+                    Purpose = TransactionPurpose.Rent,
+                    Method = PaymentMethod.BankTransfer,
+                    PaymentDate = today,
+                    OriginalAmount = 900,
+                    OriginalCurrency = bam,
+                    PaidAmount = 900,
+                    PaidCurrency = bam,
+                    AppliedRate = 1m,
+                    Status = TransactionStatus.Pending,
+                    Note = "Uplaćeno bankovnim transferom."
+                });
 
             if (inEur)
                 tx.Refunds.Add(new RefundEntity

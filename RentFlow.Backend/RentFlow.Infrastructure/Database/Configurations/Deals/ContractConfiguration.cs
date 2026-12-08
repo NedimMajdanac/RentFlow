@@ -29,5 +29,7 @@ public class ContractConfiguration : IEntityTypeConfiguration<ContractEntity>
             .HasForeignKey(x => x.CurrencyId).OnDelete(DeleteBehavior.Restrict);
         
         b.Property(x => x.Deposit).HasPrecision(18, 2);
+
+        b.Property(x => x.RowVersion).IsRowVersion();
     }
 }

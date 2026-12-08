@@ -243,6 +243,12 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int>("RequestId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("SellerOrLandlordId")
                         .HasColumnType("int");
 
@@ -594,14 +600,27 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<DateTime?>("ExecutedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<int?>("InstallmentId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("OriginalAmount")
                         .HasPrecision(18, 2)
@@ -620,7 +639,22 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int>("PayerId")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<int>("RecordedById")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ResolvedById")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
@@ -629,8 +663,6 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ContractId");
 
                     b.HasIndex("ExchangeRateId");
 
@@ -642,7 +674,13 @@ namespace RentFlow.Infrastructure.Migrations
 
                     b.HasIndex("PayerId");
 
-                    b.HasIndex("RecordedById");
+                    b.HasIndex("ResolvedById");
+
+                    b.HasIndex("ContractId", "PaymentDate");
+
+                    b.HasIndex("RecordedById", "IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("[IdempotencyKey] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.ToTable("Transactions", (string)null);
                 });
@@ -1418,6 +1456,11 @@ namespace RentFlow.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("RentFlow.Domain.Entities.Identity.UserEntity", "ResolvedBy")
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Contract");
 
                     b.Navigation("ExchangeRate");
@@ -1431,6 +1474,8 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Navigation("Payer");
 
                     b.Navigation("RecordedBy");
+
+                    b.Navigation("ResolvedBy");
                 });
 
             modelBuilder.Entity("RentFlow.Domain.Entities.Identity.PasswordResetTokenEntity", b =>
