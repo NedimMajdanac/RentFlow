@@ -20,6 +20,9 @@ import {
 import { ContractService } from '../services/contract.service';
 import { ContractTermsDialogComponent } from '../terms/contract-terms-dialog.component';
 import { ContractDocumentCardComponent } from '../document/contract-document-card.component';
+import { viewChild } from '@angular/core'; // add to the existing '@angular/core' import
+import { ContractPaymentsComponent } from '../../transactions/contract-payments/contract-payments.component';
+
 
 type Action = 'activate' | 'complete' | 'terminate';
 
@@ -36,7 +39,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 @Component({
   selector: 'app-contract-details',
   standalone: true,
-  imports: [RouterLink, IconComponent, ContractTermsDialogComponent, ContractDocumentCardComponent],
+  imports: [RouterLink, IconComponent, ContractTermsDialogComponent, ContractDocumentCardComponent, ContractPaymentsComponent],
   templateUrl: './contract-details.component.html',
   styleUrl: './contract-details.component.css',
 })
@@ -57,6 +60,9 @@ export class ContractDetailsComponent {
 
   private currentId = 0;
   private readonly load$ = new Subject<number>();
+
+  private readonly paymentsPanel = viewChild(ContractPaymentsComponent);
+
 
   readonly initial = computed<TermsInitial>(() => {
     const d = this.details();
@@ -115,6 +121,7 @@ export class ContractDetailsComponent {
   }
 
   reload(): void {
+    this.paymentsPanel()?.reload();
     this.api.getById(this.currentId).subscribe({
       next: (d) => this.details.set(d),
       error: () => {},

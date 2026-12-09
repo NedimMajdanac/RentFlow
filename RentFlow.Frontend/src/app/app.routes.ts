@@ -198,6 +198,13 @@ export const routes: Routes = [
           import('./modules/contracts/details/contract-details.component').then((m) => m.ContractDetailsComponent),
       },
 
+      {
+        path: 'transactions',
+        data: { title: 'Transakcije' },
+        loadComponent: () =>
+          import('./modules/transactions/list/transactions-page.component').then((m) => m.TransactionsPageComponent),
+      },
+
       ...PLACEHOLDERS.map(([path, title]) => ({
         path,
         data: { title },

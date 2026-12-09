@@ -110,6 +110,7 @@
             }
           </div>
         </section>
+        <app-contract-payments kind="sale" [contractId]="d.id" (loaded)="payments.set($event)" />
       </div>
 
       <!-- ============ ASIDE: status and actions ============ -->
@@ -150,6 +151,12 @@
           @if (activationBlocked()) {
             <p class="note note--warn">
               Potvrda potpisivanja trenutno nije moguća. Provjerite da nekretnina nema drugi proces u toku (ugovor o najmu ili druga prodaja).
+            </p>
+          }
+          @if (d.canComplete && missingPayment(); as missing) {
+            <p class="note note--warn">
+              Prije evidentiranja prodaje potvrdite uplate koje pokrivaju dogovorenu cijenu.
+              Nedostaje {{ money(missing, d.currencyCode) }}.
             </p>
           }
           @if (d.isBuyer && d.status !== 'Completed' && d.status !== 'Terminated') {
