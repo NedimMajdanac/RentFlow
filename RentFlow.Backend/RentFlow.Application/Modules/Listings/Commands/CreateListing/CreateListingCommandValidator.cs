@@ -7,7 +7,7 @@ namespace RentFlow.Application.Modules.Listings.Commands.CreateListing
 {
     public sealed class CreateListingCommandValidator : ListingCommandValidatorBase<CreateListingCommand>
     {
-        public CreateListingCommandValidator(IAppDbContext ctx) : base(ctx)
+        public CreateListingCommandValidator(ICurrencyConverter converter) : base(converter)
         {
             RuleFor(x => x.PropertyId).GreaterThan(0);
         }

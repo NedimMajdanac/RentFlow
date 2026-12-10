@@ -12,7 +12,11 @@ using RentFlow.Domain.Enums;
 
 namespace RentFlow.Application.Modules.Transactions.Commands.RecordTransaction;
 
-public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time)
+public sealed class RecordTransactionCommandHandler(
+    IAppDbContext ctx, 
+    IAppCurrentUser currentUser, 
+    TimeProvider time,
+    ICurrencyConverter converter)
     : IRequestHandler<RecordTransactionCommand, RecordTransactionCommandDto>
 {
     public async Task<RecordTransactionCommandDto> Handle(RecordTransactionCommand cmd, CancellationToken ct)
@@ -69,7 +73,7 @@ public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurre
             throw Problems.Invalid("installmentId", "Rata se može odabrati samo za najamninu.");
         }
 
-        var quote = await ctx.QuoteAsync(
+        var quote = await converter.ConvertAsync(
             cmd.Amount, contract.CurrencyId, cmd.PaidCurrencyId ?? contract.CurrencyId, cmd.PaymentDate, ct);
 
         if (cmd.Purpose == TransactionPurpose.Deposit && (contract.Deposit ?? 0m) <= 0m)
@@ -98,7 +102,7 @@ public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurre
             if (cmd.Amount > remaining)
                 throw Problems.Invalid("amount", remaining <= 0
                     ? "Za ovu stavku je već evidentiran puni iznos."
-                    : $"Iznos je veći od preostalog dijela ({ContractTexts.Money(remaining, quote.OriginalCurrencyCode)}).");
+                    : $"Iznos je veći od preostalog dijela ({ContractTexts.Money(remaining, quote.FromCode)}).");
         }
 
         var transaction = new TransactionEntity
@@ -110,12 +114,12 @@ public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurre
             Purpose = cmd.Purpose,
             Method = cmd.Method,
             PaymentDate = cmd.PaymentDate,
-            OriginalAmount = quote.OriginalAmount,
-            OriginalCurrencyId = quote.OriginalCurrencyId,
-            PaidAmount = quote.PaidAmount,
-            PaidCurrencyId = quote.PaidCurrencyId,
+            OriginalAmount = quote.FromAmount,
+            OriginalCurrencyId = quote.FromCurrencyId,
+            PaidAmount = quote.ToAmount,
+            PaidCurrencyId = quote.ToCurrencyId,
             ExchangeRateId = quote.ExchangeRateId,     
-            AppliedRate = quote.AppliedRate,
+            AppliedRate = quote.Rate,
             Status = status,
             Note = cmd.Note.TrimToNull(),
             IdempotencyKey = key
@@ -125,7 +129,7 @@ public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurre
         {
             transaction.ExecutedAtUtc = now;
             transaction.ResolvedById = userId;
-            if (installment is not null) await ctx.MarkPaidIfCoveredAsync(installment, quote.OriginalAmount, ct);
+            if (installment is not null) await ctx.MarkPaidIfCoveredAsync(installment, quote.FromAmount, ct);
         }
 
         ctx.Transactions.Add(transaction);
@@ -147,7 +151,7 @@ public sealed class RecordTransactionCommandHandler(IAppDbContext ctx, IAppCurre
             Id = transaction.Id,
             Status = transaction.Status,
             PaidAmount = transaction.PaidAmount,
-            PaidCurrencyCode = quote.PaidCurrencyCode,
+            PaidCurrencyCode = quote.ToCode,
             AppliedRate = transaction.AppliedRate,
             InstallmentStatus = installment?.Status,
             AlreadyRecorded = false

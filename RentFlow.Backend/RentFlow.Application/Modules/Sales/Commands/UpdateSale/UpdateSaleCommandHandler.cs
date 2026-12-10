@@ -7,7 +7,7 @@ using System.Text;
 
 namespace RentFlow.Application.Modules.Sales.Commands.UpdateSale
 {
-    public sealed class UpdateSaleCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser)
+    public sealed class UpdateSaleCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, ICurrencyConverter converter)
     : IRequestHandler<UpdateSaleCommand>
     {
         public async Task Handle(UpdateSaleCommand command, CancellationToken ct)
@@ -28,8 +28,7 @@ namespace RentFlow.Application.Modules.Sales.Commands.UpdateSale
             if (problems.Count > 0)
                 throw new ValidationException(problems.Select(p => new ValidationFailure(p.Field, p.Message)));
 
-            if (!await ctx.Currencies.AnyAsync(c => c.Id == command.CurrencyId, ct))
-                throw Problems.Invalid("currencyId", "Odabrana valuta ne postoji.");
+            await converter.EnsureSupportedAsync(command.CurrencyId, "currencyId", ct);
 
             sale.Amount = command.Price;
             sale.CurrencyId = command.CurrencyId;

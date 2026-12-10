@@ -9,17 +9,17 @@ namespace RentFlow.Application.Modules.Currencies.Queries.GetCurrencies
     public sealed class GetCurrenciesQueryDto
     {
         public required int Id { get; init; }
-        public required string Code { get; init; }  
+        public required string Code { get; init; }   // BAM, EUR
         public required string? Name { get; init; }
+        public required bool IsBase { get; init; }
     }
 
-    public sealed class GetCurrenciesQueryHandler(IAppDbContext ctx)
+    public sealed class GetCurrenciesQueryHandler(ICurrencyConverter converter)
         : IRequestHandler<GetCurrenciesQuery, List<GetCurrenciesQueryDto>>
     {
-        public Task<List<GetCurrenciesQueryDto>> Handle(GetCurrenciesQuery request, CancellationToken ct)
-            => ctx.Currencies.AsNoTracking()
-                .OrderBy(c => c.Code)
-                .Select(c => new GetCurrenciesQueryDto { Id = c.Id, Code = c.Code, Name = c.Name })
-                .ToListAsync(ct);
+        public async Task<List<GetCurrenciesQueryDto>> Handle(GetCurrenciesQuery request, CancellationToken ct)
+            => (await converter.GetSupportedAsync(ct))
+                .Select(c => new GetCurrenciesQueryDto { Id = c.Id, Code = c.Code, Name = c.Name, IsBase = c.IsBase })
+                .ToList();
     }
 }

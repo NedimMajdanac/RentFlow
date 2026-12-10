@@ -8,7 +8,8 @@ using System.Text;
 
 namespace RentFlow.Application.Modules.Contracts.Commands.UpdateContract
 {
-    public sealed class UpdateContractCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time)
+    public sealed class UpdateContractCommandHandler(
+        IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time, ICurrencyConverter converter)
     : IRequestHandler<UpdateContractCommand>
     {
         public async Task Handle(UpdateContractCommand command, CancellationToken ct)
@@ -28,8 +29,7 @@ namespace RentFlow.Application.Modules.Contracts.Commands.UpdateContract
             if (problems.Count > 0)
                 throw new ValidationException(problems.Select(p => new ValidationFailure(p.Field, p.Message)));
 
-            if (!await ctx.Currencies.AnyAsync(c => c.Id == command.CurrencyId, ct))
-                throw Problems.Invalid("currencyId", "Odabrana valuta ne postoji.");
+            await converter.EnsureSupportedAsync(command.CurrencyId, "currencyId", ct);
 
             var conflict = await ctx.FindContractConflictAsync(
                 contract.Request.Listing.PropertyId, ContractType.Rent, command.StartDate, command.EndDate, contract.Id, ct);
