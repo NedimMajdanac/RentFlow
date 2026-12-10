@@ -19,9 +19,9 @@ public class ContractEntity : BaseEntity
     public UserEntity BuyerOrTenant { get; set; } = null!;
 
     public DateOnly StartDate { get; set; }
-    public DateOnly? EndDate { get; set; }            // null for open-ended contracts (e.g. indefinite rental agreements)
+    public DateOnly? EndDate { get; set; }           
 
-    public decimal Amount { get; set; }               // price or rent amount, depending on the contract type
+    public decimal Amount { get; set; }               
     public int CurrencyId { get; set; }
     public CurrencyEntity Currency { get; set; } = null!;
 
@@ -33,4 +33,7 @@ public class ContractEntity : BaseEntity
     public decimal? Deposit { get; set; }
     
     public DateOnly? CompletedOn { get; set; }
+
+    /// <summary>Concurrency token: simultaneous payments or status changes of the same contract cannot both win.</summary>
+    public byte[] RowVersion { get; set; } = [];
 }

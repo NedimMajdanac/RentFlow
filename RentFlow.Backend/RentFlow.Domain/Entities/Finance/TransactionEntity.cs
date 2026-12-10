@@ -37,4 +37,20 @@ public class TransactionEntity : BaseEntity
     public DateTime? ExecutedAtUtc { get; set; }
 
     public ICollection<RefundEntity> Refunds { get; set; } = new List<RefundEntity>();
+
+    public TransactionPurpose Purpose { get; set; }
+    public PaymentMethod Method { get; set; }
+
+    /// <summary>The day the money was paid (chosen by the person recording it). ExecutedAtUtc is the moment it was confirmed.</summary>
+    public DateOnly PaymentDate { get; set; }
+
+    public string? Note { get; set; }
+
+    /// <summary>Who confirmed or rejected the transaction (null while it is pending).</summary>
+    public int? ResolvedById { get; set; }
+    public UserEntity? ResolvedBy { get; set; }
+    public string? ResolutionNote { get; set; }
+
+    /// <summary>Key sent by the client; a retry with the same key returns the same transaction instead of a second one.</summary>
+    public string? IdempotencyKey { get; set; }
 }

@@ -1,0 +1,145 @@
+<section class="card" aria-labelledby="pay-title" [attr.aria-busy]="loading()">
+  <header class="head">
+    <div>
+      <h2 id="pay-title">Uplate</h2>
+      @if (data(); as d) { <small class="muted">Dokument {{ d.documentNumber }}</small> }
+    </div>
+
+    @if (data(); as d) {
+      @if (canRecord()) {
+        <button type="button" class="btn" (click)="openRecord(null)">{{ d.isReceiver ? 'Evidentiraj uplatu' : 'Prijavi uplatu' }}</button>
+      }
+    }
+  </header>
+
+  @if (error() === 'notFound') {
+    <div class="state"><p>Uplate nisu dostupne: ugovor ne postoji ili nemate pravo da ga vidite.</p></div>
+  } @else if (error() === 'failed') {
+    <div class="state state--error">
+      <p>Uplate se nisu mogle učitati.</p>
+      <button type="button" class="btn btn--light" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !data()) {
+    <div class="sk-wrap" aria-label="Učitavanje uplata"><div class="sk"></div><div class="sk sk--tall"></div></div>
+  } @else if (data(); as d) {
+
+    @if (awaitingMyDecision() > 0) {
+      <div class="banner" role="status">
+        Uplate koje čekaju vašu potvrdu: {{ awaitingMyDecision() }}. Pregledajte ih u historiji ispod.
+      </div>
+    }
+    @if (announcedByMe() > 0) {
+      <div class="banner banner--info" role="status">
+        Vlasnik još nije potvrdio {{ announcedByMe() }} {{ announcedByMe() === 1 ? 'vašu prijavljenu uplatu' : 'vaše prijavljene uplate' }}.
+      </div>
+    }
+
+    <!-- summary -->
+    <div class="stats">
+      <div class="stat"><span>Dogovoreno</span><strong>{{ money(d.summary.agreed) }}</strong></div>
+      <div class="stat"><span>Plaćeno</span><strong class="ok">{{ money(d.summary.paid) }}</strong></div>
+      <div class="stat"><span>Na čekanju</span><strong class="warn">{{ money(d.summary.pending) }}</strong></div>
+      <div class="stat"><span>Preostalo</span><strong>{{ money(d.summary.remaining) }}</strong></div>
+    </div>
+
+    <div class="bar" role="progressbar" aria-label="Plaćeno od dogovorenog iznosa"
+         aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()">
+      <span [style.width.%]="progress()"></span>
+    </div>
+    <small class="muted bar__label">Plaćeno {{ progress() }}% dogovorenog iznosa</small>
+
+    @if (d.summary.overdueCount > 0) {
+      <div class="alert" role="status">
+        Dospjelo i neplaćeno: <strong>{{ money(d.summary.overdueAmount) }}</strong>
+        ({{ d.summary.overdueCount }} {{ installmentsWord(d.summary.overdueCount) }}).
+      </div>
+    }
+    @if (d.summary.otherPaid > 0) {
+      <small class="muted">Ostale uplate (van dogovorenog iznosa): {{ money(d.summary.otherPaid) }}</small>
+    }
+
+    <!-- installments (rent) -->
+    @if (d.contractType === 'Rent') {
+      <h3 class="sub">Rate najamnine</h3>
+      @if (d.installments.length) {
+        <div class="scroll">
+          <table class="table">
+            <caption class="sr-only">Rate najamnine</caption>
+            <thead>
+              <tr>
+                <th scope="col">Dospijeće</th>
+                <th scope="col" class="num">Iznos</th>
+                <th scope="col" class="num">Plaćeno</th>
+                <th scope="col" class="num">Na čekanju</th>
+                <th scope="col" class="num">Preostalo</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="sr-only">Radnje</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (i of d.installments; track i.id) {
+                <tr [class.row--late]="i.isOverdue">
+                  <td>{{ date(i.dueDate) }}</td>
+                  <td class="num">{{ money(i.amount) }}</td>
+                  <td class="num">{{ money(i.paid) }}</td>
+                  <td class="num">{{ i.pending ? money(i.pending) : '—' }}</td>
+                  <td class="num">{{ i.remaining ? money(i.remaining) : '—' }}</td>
+                  <td>
+                    <span [class]="'chip chip--i-' + i.status">{{ installmentLabel(i) }}</span>
+                    @if (i.isOverdue) { <span class="chip chip--late">Kasni</span> }
+                  </td>
+                  <td class="act">
+                    @if (canRecordRent() && i.status === 'Unpaid' && i.remaining > 0) {
+                      <button type="button" class="link" (click)="openRecord(i.id)">{{ d.isReceiver ? 'Evidentiraj' : 'Prijavi' }}</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Raspored rata se kreira kada se ugovor aktivira.</p>
+      }
+    }
+
+    @if (!canRecord()) {
+      <p class="note">Za ovaj ugovor trenutno nije moguće evidentirati nove uplate.</p>
+    }
+
+    <!-- history -->
+    <h3 class="sub">Historija uplata <span class="count">{{ d.transactions.length }}</span></h3>
+    @if (d.transactions.length) {
+      <div class="list">
+        @for (t of d.transactions; track t.id) {
+          <app-transaction-card [item]="t" (resolve)="resolveTarget.set($event)" />
+        }
+      </div>
+    } @else {
+      <p class="muted">Još nema evidentiranih uplata.</p>
+    }
+  }
+</section>
+
+@if (recordOpen(); as r) {
+  @if (data(); as d) {
+    <app-record-payment-dialog [payments]="d"
+                               [deposit]="deposit()"
+                               [presetInstallmentId]="r.installmentId"
+                               (saved)="onSaved($event)"
+                               (stale)="reload()"
+                               (closed)="recordOpen.set(null)" />
+  }
+}
+
+@if (resolveTarget(); as t) {
+  <app-resolve-transaction-dialog [item]="t.item"
+                                  [action]="t.action"
+                                  (done)="onResolved($event)"
+                                  (stale)="reload()"
+                                  (closed)="resolveTarget.set(null)" />
+}
+
+@if (toast(); as t) {
+  <div class="toast" [class.toast--error]="t.kind === 'error'" role="status" aria-live="polite">{{ t.text }}</div>
+}

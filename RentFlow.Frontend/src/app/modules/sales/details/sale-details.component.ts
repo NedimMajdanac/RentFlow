@@ -16,6 +16,9 @@ import { SalePriceDialogComponent } from '../price/sale-price-dialog.component';
 import { SALE_STATUS_LABELS, SaleDetails, SaleInitial } from '../sale.models';
 import { SaleService } from '../services/sale.service';
 import { ContractDocumentCardComponent } from '../../contracts/document/contract-document-card.component';
+import { viewChild } from '@angular/core'; // add to the existing '@angular/core' import
+import { ContractPaymentsComponent } from '../../transactions/contract-payments/contract-payments.component';
+import { ContractPayments } from '../../transactions/transaction.models';
 
 type Action = 'activate' | 'terminate';
 
@@ -32,7 +35,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 @Component({
   selector: 'app-sale-details',
   standalone: true,
-  imports: [RouterLink, IconComponent, SalePriceDialogComponent, CompleteSaleDialogComponent, ContractDocumentCardComponent],
+  imports: [RouterLink, IconComponent, SalePriceDialogComponent, CompleteSaleDialogComponent, ContractDocumentCardComponent, ContractPaymentsComponent],
   templateUrl: './sale-details.component.html',
   styleUrl: '../../contracts/details/contract-details.component.css',
 })
@@ -54,6 +57,9 @@ export class SaleDetailsComponent {
 
   private currentId = 0;
   private readonly load$ = new Subject<number>();
+
+  private readonly paymentsPanel = viewChild(ContractPaymentsComponent);
+  readonly payments = signal<ContractPayments | null>(null);
 
   readonly initial = computed<SaleInitial>(() => {
     const d = this.details();
@@ -116,6 +122,7 @@ export class SaleDetailsComponent {
   }
 
   reload(): void {
+    this.paymentsPanel()?.reload();
     this.api.getById(this.currentId).subscribe({
       next: (d) => this.details.set(d),
       error: () => {},
@@ -274,4 +281,12 @@ export class SaleDetailsComponent {
   hideBroken(event: Event): void {
     (event.target as HTMLElement).style.visibility = 'hidden';
   }
+  readonly missingPayment = computed(() => {
+    const d = this.details();
+    const p = this.payments();
+    if (!d || !p || d.status !== 'Active') return null;
+
+    const missing = Math.round((p.summary.agreed - p.summary.paid) * 100) / 100;
+      return missing > 0 ? missing : null;
+  });
 }

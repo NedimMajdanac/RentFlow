@@ -4,6 +4,6 @@ using System.Text;
 
 namespace RentFlow.Domain.Enums
 {
-    public enum InstallmentStatus { Unpaid, Paid }
+    public enum InstallmentStatus { Unpaid, Paid, Cancelled }
 
 }
