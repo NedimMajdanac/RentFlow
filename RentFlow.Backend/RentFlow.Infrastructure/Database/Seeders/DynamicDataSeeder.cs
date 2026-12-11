@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using RentFlow.Application.Modules.Currencies.Common;
 using RentFlow.Domain.Entities;
 using RentFlow.Domain.Entities.Deals;
 using RentFlow.Domain.Entities.Finance;
@@ -195,6 +196,11 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
                 Method = inEur ? PaymentMethod.BankTransfer : PaymentMethod.Cash,
                 PaymentDate = due,
                 ResolvedBy = owner1,
+                BaseCurrencyCode = "BAM",
+                OriginalRateToBase = 1m,
+                PaidRateToBase = inEur ? EurToBam : 1m,
+                RateValidFromUtc = inEur ? eurRate?.ValidFromUtc : null,   
+                RoundingRuleVersion = CurrencyRules.RuleVersion,
             };
             c1.Transactions.Add(tx);
 
