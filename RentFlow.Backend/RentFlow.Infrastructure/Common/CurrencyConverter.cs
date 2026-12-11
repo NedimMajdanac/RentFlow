@@ -20,6 +20,7 @@ public sealed class CurrencyConverter(IAppDbContext ctx, IOptions<CurrencyOption
 
     private sealed record Currency(int Id, string Code);
     private sealed record RateRow(int Id, DateTime ValidFrom);
+    private string Base => _options.BaseCurrency.ToUpperInvariant();
 
     public async Task<IReadOnlyList<SupportedCurrency>> GetSupportedAsync(CancellationToken ct)
     {
@@ -47,9 +48,10 @@ public sealed class CurrencyConverter(IAppDbContext ctx, IOptions<CurrencyOption
 
         var from = await LoadSupportedAsync(fromCurrencyId, "currencyId", ct);
         var to = fromCurrencyId == toCurrencyId ? from : await LoadSupportedAsync(toCurrencyId, "paidCurrencyId", ct);
-
+        
         if (from.Id == to.Id)
-            return new ConversionResult(from.Id, from.Code, amount, to.Id, to.Code, amount, 1m, null, null);
+            return new ConversionResult(
+                from.Id, from.Code, amount, 1m, to.Id, to.Code, amount, 1m, 1m, Base, null, null, CurrencyRules.RuleVersion);
 
         var fromRate = await RateToBaseAsync(from, date, "currencyId", ct);
         var toRate = await RateToBaseAsync(to, date, "paidCurrencyId", ct);
@@ -61,8 +63,9 @@ public sealed class CurrencyConverter(IAppDbContext ctx, IOptions<CurrencyOption
         var used = fromRate.Row ?? toRate.Row;
 
         return new ConversionResult(
-            from.Id, from.Code, amount, to.Id, to.Code, converted,
-            MoneyMath.CrossRate(fromRate.Rate, toRate.Rate), used?.Id, used?.ValidFrom);
+            from.Id, from.Code, amount, fromRate.Rate,
+            to.Id, to.Code, converted, toRate.Rate,
+            MoneyMath.CrossRate(fromRate.Rate, toRate.Rate), Base, used?.Id, used?.ValidFrom, CurrencyRules.RuleVersion);
     }
 
     private async Task<Currency> LoadSupportedAsync(int id, string field, CancellationToken ct)

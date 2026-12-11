@@ -46,4 +46,10 @@ public static class CurrencyRules
 
         static bool IsCode(string? code) => code is { Length: 3 } && code.All(char.IsLetter);
     }
+    
+    /// <summary>
+    /// Version of the rounding rules below (2 decimals, half away from zero, one rounding at the end).
+    /// It is stored with every conversion, so old transactions can still be recalculated if the rules ever change.
+    /// </summary>
+    public const int RuleVersion = 1;
 }

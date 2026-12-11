@@ -3,9 +3,9 @@
 public sealed record SupportedCurrency(int Id, string Code, string? Name, bool IsBase);
 
 public sealed record ConversionResult(
-    int FromCurrencyId, string FromCode, decimal FromAmount,
-    int ToCurrencyId, string ToCode, decimal ToAmount,
-    decimal Rate, int? ExchangeRateId, DateTime? RateValidFromUtc)
+    int FromCurrencyId, string FromCode, decimal FromAmount, decimal FromRateToBase,
+    int ToCurrencyId, string ToCode, decimal ToAmount, decimal ToRateToBase,
+    decimal Rate, string BaseCode, int? ExchangeRateId, DateTime? RateValidFromUtc, int RuleVersion)
 {
     public bool SameCurrency => FromCurrencyId == ToCurrencyId;
 }
