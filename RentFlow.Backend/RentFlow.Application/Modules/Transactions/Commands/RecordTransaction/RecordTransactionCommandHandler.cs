@@ -105,6 +105,11 @@ public sealed class RecordTransactionCommandHandler(
                     : $"Iznos je veći od preostalog dijela ({ContractTexts.Money(remaining, quote.FromCode)}).");
         }
 
+        var snapshot = ConversionSnapshot.From(quote, cmd.PaymentDate);
+        var integrity = ConversionVerifier.Check(snapshot);
+        if (integrity.Count > 0)
+            throw new InvalidOperationException("The conversion did not pass its own integrity check: " + string.Join(" ", integrity));
+
         var transaction = new TransactionEntity
         {
             ContractId = contract.Id,
@@ -122,7 +127,12 @@ public sealed class RecordTransactionCommandHandler(
             AppliedRate = quote.Rate,
             Status = status,
             Note = cmd.Note.TrimToNull(),
-            IdempotencyKey = key
+            IdempotencyKey = key,
+            BaseCurrencyCode = quote.BaseCode,
+            OriginalRateToBase = quote.FromRateToBase,
+            PaidRateToBase = quote.ToRateToBase,
+            RateValidFromUtc = quote.RateValidFromUtc,
+            RoundingRuleVersion = quote.RuleVersion,
         };
 
         if (status == TransactionStatus.Completed)
