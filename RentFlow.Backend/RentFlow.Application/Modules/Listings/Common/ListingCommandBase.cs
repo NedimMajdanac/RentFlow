@@ -20,7 +20,7 @@ namespace RentFlow.Application.Modules.Listings.Common
     {
         private const decimal MaxAmount = 100_000_000m;
 
-        protected ListingCommandValidatorBase(IAppDbContext ctx)
+        protected ListingCommandValidatorBase(ICurrencyConverter converter)
         {
             RuleFor(x => x.ListingType).IsInEnum();
             RuleFor(x => x.Title).NotEmpty().MaximumLength(200);
@@ -34,8 +34,8 @@ namespace RentFlow.Application.Modules.Listings.Common
                 .PrecisionScale(18, 2, false).WithMessage("Najviše dvije decimale.");
 
             RuleFor(x => x.CurrencyId)
-                .MustAsync((id, ct) => ctx.Currencies.AnyAsync(c => c.Id == id, ct))
-                .WithMessage("Odabrana valuta ne postoji.");
+                .MustAsync(async (id, ct) => (await converter.GetSupportedAsync(ct)).Any(c => c.Id == id))
+                .WithMessage("Odabrana valuta ne postoji ili nije podržana.");
         }
     }
 

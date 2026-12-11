@@ -22,6 +22,8 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
+
+        await EnsureCurrenciesAsync(ct);
         var admin = await GetOrCreateUserAsync("admin@rentflow.ba", "Admin", "RentFlow", true, ct);
         admin.IsAdmin = true;
         await db.SaveChangesAsync(ct);
@@ -296,4 +298,21 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
         db.Users.Add(user);
         return user;
     }
+    private async Task EnsureCurrenciesAsync(CancellationToken ct)
+    {
+        // TODO(starter): set whatever other required properties CurrencyEntity has (symbol, ...)
+        foreach (var (code, name) in new[] { ("BAM", "Konvertibilna marka"), ("EUR", "Euro") })
+            if (!await db.Currencies.AnyAsync(c => c.Code == code, ct))
+                db.Currencies.Add(new CurrencyEntity { Code = code, Name = name });
+        await db.SaveChangesAsync(ct);
+
+        // the fixed rate of the currency board: 1 EUR = 1.95583 KM, valid since the euro was introduced
+        var eur = await db.Currencies.FirstAsync(c => c.Code == "EUR", ct);
+        if (!await db.ExchangeRates.AnyAsync(r => r.CurrencyId == eur.Id, ct))
+        {
+            db.ExchangeRates.Add(new ExchangeRateEntity { CurrencyId = eur.Id, RateToBase = 1.95583m, ValidFromUtc = new DateTime(2002, 1, 1) });
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
 }

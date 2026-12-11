@@ -12,7 +12,8 @@ using RentFlow.Domain.Enums;
 
 namespace RentFlow.Application.Modules.Contracts.Commands.CreateContract;
 
-public sealed class CreateContractCommandHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time)
+public sealed class CreateContractCommandHandler(
+    IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time, ICurrencyConverter converter)
     : IRequestHandler<CreateContractCommand, CreateContractCommandDto>
 {
     public async Task<CreateContractCommandDto> Handle(CreateContractCommand command, CancellationToken ct)
@@ -56,8 +57,7 @@ public sealed class CreateContractCommandHandler(IAppDbContext ctx, IAppCurrentU
         if (problems.Count > 0)
             throw new ValidationException(problems.Select(p => new ValidationFailure(p.Field, p.Message)));
 
-        if (!await ctx.Currencies.AnyAsync(c => c.Id == currencyId, ct))
-            throw Problems.Invalid("currencyId", "Odabrana valuta ne postoji.");
+        await converter.EnsureSupportedAsync(currencyId, "currencyId", ct);
 
         var conflict = await ctx.FindContractConflictAsync(
             listing.PropertyId, ContractType.Rent, start, end, excludeContractId: 0, ct);

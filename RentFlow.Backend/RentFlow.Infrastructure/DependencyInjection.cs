@@ -58,32 +58,19 @@ public static class DependencyInjection
         // TimeProvider (if used in handlers/services)
         services.AddSingleton<TimeProvider>(TimeProvider.System);
 
-        // Currency conversion (reads rates from the database)
-        services.AddScoped<ICurrencyConverter, CurrencyConverter>();
-
         // Uploaded files (product images) in wwwroot/uploads
         services.AddSingleton<IFileStorage, LocalFileStorage>();
 
-        AddExchangeRateProvider(services, configuration);
-
         services.AddSingleton<IContractPdfGenerator, QuestPdfContractGenerator>();
 
-        return services;
-    }
-
-    
-    private static void AddExchangeRateProvider(IServiceCollection services, IConfiguration configuration)
-    {
-        services.AddOptions<ExchangeRatesOptions>()
-            .Bind(configuration.GetSection(ExchangeRatesOptions.SectionName))
-            .ValidateDataAnnotations()
+        services.AddOptions<CurrencyOptions>()
+            .Bind(configuration.GetSection(CurrencyOptions.SectionName))
             .ValidateOnStart();
+        
+        services.AddSingleton<IValidateOptions<CurrencyOptions>, CurrencyOptionsValidator>();
+        
+        services.AddScoped<ICurrencyConverter, CurrencyConverter>();
 
-        services.AddHttpClient<IExchangeRateProvider, FrankfurterExchangeRateProvider>((sp, client) =>
-        {
-            var options = sp.GetRequiredService<IOptions<ExchangeRatesOptions>>().Value;
-            client.BaseAddress = new Uri(options.FrankfurterBaseUrl.TrimEnd('/') + "/");
-            client.Timeout = TimeSpan.FromSeconds(10);
-        });
+        return services;
     }
 }

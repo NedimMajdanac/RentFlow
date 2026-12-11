@@ -1,96 +1,106 @@
-﻿using RentFlow.Application.Abstractions;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using RentFlow.Application.Abstractions;
 using RentFlow.Application.Common;
-using RentFlow.Application.Common.Exceptions;
+using RentFlow.Application.Modules.Contracts.Documents;
+using RentFlow.Application.Modules.Currencies.Common;
+using RentFlow.Application.Modules.Transactions.Common;
+using RentFlow.Shared.Options;
 
 namespace RentFlow.Infrastructure.Common;
 
 /// <summary>
-/// <see cref="ICurrencyConverter"/> that reads currencies and exchange rates from the database.
+/// Converts between the supported currencies using the starter's exchange rate list (rate to KM, with history).
+/// STARTER DEPENDENCIES (the only ones in the application): CurrencyEntity.Id/Code/Name and
+/// ExchangeRateEntity.Id/CurrencyId/RateToBam/ValidFrom. If the starter names them differently, change them here.
 /// </summary>
-public sealed class CurrencyConverter(IAppDbContext db, TimeProvider timeProvider) : ICurrencyConverter
+public sealed class CurrencyConverter(IAppDbContext ctx, IOptions<CurrencyOptions> options) : ICurrencyConverter
 {
-    /// <summary>
-    /// Decimal places of the effective rate returned to the client.
-    /// </summary>
-    private const int RateDecimalPlaces = 6;
+    private readonly CurrencyOptions _options = options.Value;
 
-    public async Task<CurrencyConversionResult> ConvertAsync(
-        decimal amount,
-        string fromCode,
-        string toCode,
-        DateTime? atUtc = null,
-        CancellationToken ct = default)
+    private sealed record Currency(int Id, string Code);
+    private sealed record RateRow(int Id, DateTime ValidFrom);
+
+    public async Task<IReadOnlyList<SupportedCurrency>> GetSupportedAsync(CancellationToken ct)
     {
-        var at = atUtc?.AsUtc() ?? timeProvider.GetUtcNow().UtcDateTime;
+        var supported = _options.Supported;
 
-        var from = await GetRateToBaseAsync(fromCode, at, ct);
-        var to = await GetRateToBaseAsync(toCode, at, ct);
+        var rows = await ctx.Currencies.AsNoTracking()
+            .Where(c => supported.Contains(c.Code))               
+            .OrderBy(c => c.Code)
+            .Select(c => new { c.Id, c.Code, c.Name })            
+            .ToListAsync(ct);
 
-        // Through the base currency: amount → KM → target currency. The full-precision rates are used,
-        // and only the result is rounded (to the decimal places of the target currency).
-        var convertedAmount = Math.Round(
-            amount * from.RateToBase / to.RateToBase,
-            to.DecimalPlaces,
-            MidpointRounding.AwayFromZero);
-
-        var rate = Math.Round(from.RateToBase / to.RateToBase, RateDecimalPlaces, MidpointRounding.AwayFromZero);
-
-        // Both rates are valid since the later of their dates; base currency rates are always valid.
-        var rateDateUtc = Later(from.ValidFromUtc, to.ValidFromUtc) ?? at;
-
-        return new CurrencyConversionResult(
-            amount,
-            from.Code,
-            to.Code,
-            convertedAmount,
-            rate,
-            rateDateUtc,
-            from.RateToBase,
-            to.RateToBase);
+        return rows
+            .Select(r => new SupportedCurrency(r.Id, r.Code, r.Name,
+                string.Equals(r.Code, _options.BaseCurrency, StringComparison.OrdinalIgnoreCase)))
+            .ToList();
     }
 
-    private async Task<CurrencyRate> GetRateToBaseAsync(string code, DateTime atUtc, CancellationToken ct)
+    public async Task EnsureSupportedAsync(int currencyId, string field, CancellationToken ct)
+        => _ = await LoadSupportedAsync(currencyId, field, ct);
+
+    public async Task<ConversionResult> ConvertAsync(
+        decimal amount, int fromCurrencyId, int toCurrencyId, DateOnly date, CancellationToken ct)
     {
-        // Codes are stored in upper case, so the lookup is case-insensitive in every database provider.
-        var normalizedCode = code.Trim().ToUpperInvariant();
+        if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), "The amount must not be negative.");
 
-        var currency = await db.Currencies
-            .AsNoTracking()
-            .Where(c => c.Code == normalizedCode && c.IsEnabled)
-            .Select(c => new { c.Id, c.Code, c.DecimalPlaces, c.IsBase })
-            .FirstOrDefaultAsync(ct);
+        var from = await LoadSupportedAsync(fromCurrencyId, "currencyId", ct);
+        var to = fromCurrencyId == toCurrencyId ? from : await LoadSupportedAsync(toCurrencyId, "paidCurrencyId", ct);
 
-        if (currency is null)
-            throw new NotFoundException($"Valuta {normalizedCode} nije pronađena ili nije omogućena.");
+        if (from.Id == to.Id)
+            return new ConversionResult(from.Id, from.Code, amount, to.Id, to.Code, amount, 1m, null, null);
 
-        if (currency.IsBase)
-            return new CurrencyRate(currency.Code, currency.DecimalPlaces, 1m, null);
+        var fromRate = await RateToBaseAsync(from, date, "currencyId", ct);
+        var toRate = await RateToBaseAsync(to, date, "paidCurrencyId", ct);
 
-        // The rate valid at "atUtc" is the latest one that started on or before that moment.
-        var rate = await db.ExchangeRates
-            .AsNoTracking()
-            .Where(r => r.CurrencyId == currency.Id && r.ValidFromUtc <= atUtc)
-            .OrderByDescending(r => r.ValidFromUtc)
-            .ThenByDescending(r => r.Id)
-            .Select(r => new { r.RateToBase, r.ValidFromUtc })
-            .FirstOrDefaultAsync(ct);
+        var converted = MoneyMath.Convert(amount, fromRate.Rate, toRate.Rate);
+        if (amount > 0 && converted <= 0)
+            throw Problems.Invalid("amount", "Iznos je premalen za preračun u odabranu valutu.");
 
-        if (rate is null)
-            throw new BusinessRuleException("currency.rate.notFound",
-                $"Za valutu {currency.Code} ne postoji kurs koji važi na dan {atUtc:dd.MM.yyyy.}");
+        var used = fromRate.Row ?? toRate.Row;
 
-        return new CurrencyRate(currency.Code, currency.DecimalPlaces, rate.RateToBase, rate.ValidFromUtc);
+        return new ConversionResult(
+            from.Id, from.Code, amount, to.Id, to.Code, converted,
+            MoneyMath.CrossRate(fromRate.Rate, toRate.Rate), used?.Id, used?.ValidFrom);
     }
 
-    private static DateTime? Later(DateTime? first, DateTime? second)
+    private async Task<Currency> LoadSupportedAsync(int id, string field, CancellationToken ct)
     {
-        if (first is null) return second;
-        if (second is null) return first;
-        return first > second ? first : second;
+        var row = await ctx.Currencies.AsNoTracking()
+            .Where(c => c.Id == id)
+            .Select(c => new { c.Id, c.Code })                     
+            .FirstOrDefaultAsync(ct);
+
+        if (row is null) throw Problems.Invalid(field, "Odabrana valuta ne postoji.");
+
+        if (!CurrencyRules.IsSupported(row.Code, _options.Supported))
+            throw Problems.Invalid(field,
+                $"Valuta {row.Code} nije podržana. Podržane valute: {string.Join(", ", _options.Supported)}.");
+
+        return new Currency(row.Id, row.Code);
     }
 
     /// <summary>
-    /// Rate of one currency to the base currency; <c>ValidFromUtc</c> is null for the base currency (its rate 1 has no date).
+    /// The rate that applied at the end of the given day: the latest row whose ValidFrom is before the next day.
+    /// Older rows are the rate history and are never deleted. No rate for that day is an error, never a guess.
     /// </summary>
-    private sealed record CurrencyRate(string Code, int DecimalPlaces, decimal RateToBase, DateTime? ValidFromUtc);
+    private async Task<(decimal Rate, RateRow? Row)> RateToBaseAsync(Currency currency, DateOnly date, string field, CancellationToken ct)
+    {
+        if (string.Equals(currency.Code, _options.BaseCurrency, StringComparison.OrdinalIgnoreCase)) return (1m, null);
+
+        var cutoff = CurrencyRules.RateCutoff(date);
+        var currencyId = currency.Id;
+
+        var row = await ctx.ExchangeRates.AsNoTracking()
+            .Where(r => r.CurrencyId == currencyId && r.ValidFromUtc < cutoff)      
+            .OrderByDescending(r => r.ValidFromUtc).ThenByDescending(r => r.Id)     
+            .Select(r => new { r.Id, r.ValidFromUtc, Rate = r.RateToBase })          
+            .FirstOrDefaultAsync(ct);
+
+        if (row is null || row.Rate <= 0)
+            throw Problems.Invalid(field, $"Za valutu {currency.Code} nema kursa na dan {ContractTexts.Date(date)}.");
+
+        return (row.Rate, new RateRow(row.Id, row.ValidFromUtc));
+    }
 }

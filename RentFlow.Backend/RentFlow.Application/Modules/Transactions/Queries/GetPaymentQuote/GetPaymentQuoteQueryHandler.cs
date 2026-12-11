@@ -2,7 +2,8 @@
 
 namespace RentFlow.Application.Modules.Transactions.Queries.GetPaymentQuote;
 
-public sealed class GetPaymentQuoteQueryHandler(IAppDbContext ctx, IAppCurrentUser currentUser, TimeProvider time)
+public sealed class GetPaymentQuoteQueryHandler(
+    IAppDbContext ctx, IAppCurrentUser currentUser, ICurrencyConverter converter, TimeProvider time)
     : IRequestHandler<GetPaymentQuoteQuery, PaymentQuoteDto>
 {
     public async Task<PaymentQuoteDto> Handle(GetPaymentQuoteQuery query, CancellationToken ct)
@@ -17,17 +18,17 @@ public sealed class GetPaymentQuoteQueryHandler(IAppDbContext ctx, IAppCurrentUs
             ?? throw Problems.NotFound("Ugovor nije pronađen.");
 
         var date = query.PaymentDate ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
-        var quote = await ctx.QuoteAsync(query.Amount, contract.CurrencyId, query.PaidCurrencyId ?? contract.CurrencyId, date, ct);
+        var q = await converter.ConvertAsync(query.Amount, contract.CurrencyId, query.PaidCurrencyId ?? contract.CurrencyId, date, ct);
 
         return new PaymentQuoteDto
         {
-            OriginalAmount = quote.OriginalAmount,
-            OriginalCurrencyCode = quote.OriginalCurrencyCode,
-            PaidAmount = quote.PaidAmount,
-            PaidCurrencyCode = quote.PaidCurrencyCode,
-            AppliedRate = quote.AppliedRate,
-            SameCurrency = quote.SameCurrency,
-            RateValidFromUtc = quote.RateValidFromUtc
+            OriginalAmount = q.FromAmount,
+            OriginalCurrencyCode = q.FromCode,
+            PaidAmount = q.ToAmount,
+            PaidCurrencyCode = q.ToCode,
+            AppliedRate = q.Rate,
+            SameCurrency = q.SameCurrency,
+            RateValidFromUtc = q.RateValidFromUtc
         };
     }
 }
