@@ -5,11 +5,13 @@ using RentFlow.Application.Common;
 using RentFlow.Application.Modules.Transactions.Commands.RecordTransaction;
 using RentFlow.Application.Modules.Transactions.Commands.ResolveTransaction;
 using RentFlow.Application.Modules.Transactions.Common;
+using RentFlow.Application.Modules.Transactions.Queries.AuditTransactionConversions;
 using RentFlow.Application.Modules.Transactions.Queries.GetContractPayments;
 using RentFlow.Application.Modules.Transactions.Queries.GetMyTransactions;
 using RentFlow.Application.Modules.Transactions.Queries.GetMyTransactionsSummary;
 using RentFlow.Application.Modules.Transactions.Queries.GetPaymentQuote;
 using RentFlow.Application.Modules.Transactions.Queries.GetTransactionById;
+using RentFlow.Application.Modules.Transactions.Queries.GetTransactionConversion;
 
 namespace RentFlow.API.Controllers;
 
@@ -56,4 +58,15 @@ public sealed class TransactionsController(ISender mediator) : ControllerBase
     [HttpGet("{id:int}")]
     public Task<TransactionItemDto> GetById(int id, CancellationToken ct)
         => mediator.Send(new GetTransactionByIdQuery(id), ct);
+
+    /// <summary>Explains how the paid amount was calculated, from the data stored with the payment, and checks it.</summary>
+    [HttpGet("{id:int}/conversion")]
+    public Task<TransactionConversionDto> GetConversion(int id, CancellationToken ct)
+        => mediator.Send(new GetTransactionConversionQuery(id), ct);
+
+    /// <summary>Rechecks the stored conversion of every payment. Admins only.</summary>
+    [HttpGet("conversion-audit")]
+    [Authorize(Policy = AuthPolicies.AdminOnly)]
+    public Task<ConversionAuditDto> AuditConversions(CancellationToken ct)
+        => mediator.Send(new AuditTransactionConversionsQuery(), ct);
 }
