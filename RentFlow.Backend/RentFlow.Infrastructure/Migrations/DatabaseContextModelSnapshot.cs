@@ -590,7 +590,8 @@ namespace RentFlow.Infrastructure.Migrations
 
                     b.Property<string>("BaseCurrencyCode")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
 
                     b.Property<int>("ContractId")
                         .HasColumnType("int");
@@ -634,8 +635,8 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("OriginalRateToBase")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
 
                     b.Property<decimal>("PaidAmount")
                         .HasPrecision(18, 2)
@@ -645,8 +646,8 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("PaidRateToBase")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
 
                     b.Property<int>("PayerId")
                         .HasColumnType("int");
