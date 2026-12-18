@@ -53,4 +53,21 @@ public class TransactionEntity : BaseEntity
 
     /// <summary>Key sent by the client; a retry with the same key returns the same transaction instead of a second one.</summary>
     public string? IdempotencyKey { get; set; }
+
+    // ---- snapshot of the conversion: enough to explain the amount without looking at the rate list ----
+
+    /// <summary>The base currency when the payment was recorded; the two rates below are expressed in it.</summary>
+    public string BaseCurrencyCode { get; set; } = "BAM";
+
+    /// <summary>How many units of the base currency one unit of the contract currency was worth (1 when the currencies are the same).</summary>
+    public decimal OriginalRateToBase { get; set; } = 1m;
+
+    /// <summary>How many units of the base currency one unit of the paid currency was worth (1 when the currencies are the same).</summary>
+    public decimal PaidRateToBase { get; set; } = 1m;
+
+    /// <summary>When the rate that was used became valid; null when no conversion took place.</summary>
+    public DateTime? RateValidFromUtc { get; set; }
+
+    /// <summary>Version of the rounding rules that produced PaidAmount (see CurrencyRules.RuleVersion).</summary>
+    public int RoundingRuleVersion { get; set; } = 1;
 }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using RentFlow.Domain.Entities;
 using RentFlow.Domain.Entities.Finance;
@@ -46,5 +47,25 @@ public class TransactionConfiguration : IEntityTypeConfiguration<TransactionEnti
         b.HasIndex(x => new { x.RecordedById, x.IdempotencyKey })
             .IsUnique()
             .HasFilter("[IdempotencyKey] IS NOT NULL AND [IsDeleted] = 0");
+
+        b.Property(x => x.BaseCurrencyCode).HasMaxLength(3);
+        b.Property(x => x.OriginalRateToBase).HasPrecision(28, 12);
+        b.Property(x => x.PaidRateToBase).HasPrecision(28, 12);
+
+        // The recorded money and its conversion are history: EF refuses to save a changed value.
+        // Corrections go through a rejection (the status) or a refund, never through an edit.
+        string[] frozen =
+        [
+            nameof(TransactionEntity.ContractId), nameof(TransactionEntity.InstallmentId), nameof(TransactionEntity.PayerId),
+            nameof(TransactionEntity.RecordedById), nameof(TransactionEntity.Purpose), nameof(TransactionEntity.Method),
+            nameof(TransactionEntity.PaymentDate), nameof(TransactionEntity.IdempotencyKey),
+            nameof(TransactionEntity.OriginalAmount), nameof(TransactionEntity.OriginalCurrencyId),
+            nameof(TransactionEntity.PaidAmount), nameof(TransactionEntity.PaidCurrencyId),
+            nameof(TransactionEntity.AppliedRate), nameof(TransactionEntity.ExchangeRateId),
+            nameof(TransactionEntity.BaseCurrencyCode), nameof(TransactionEntity.OriginalRateToBase),
+            nameof(TransactionEntity.PaidRateToBase), nameof(TransactionEntity.RateValidFromUtc),
+            nameof(TransactionEntity.RoundingRuleVersion)
+        ];
+        foreach (var name in frozen) b.Property(name).Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Throw);
     }
 }

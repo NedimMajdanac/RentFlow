@@ -20,6 +20,9 @@ public sealed class GetPaymentQuoteQueryHandler(
         var date = query.PaymentDate ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
         var q = await converter.ConvertAsync(query.Amount, contract.CurrencyId, query.PaidCurrencyId ?? contract.CurrencyId, date, ct);
 
+        var snapshot = ConversionSnapshot.From(q, date);
+
+
         return new PaymentQuoteDto
         {
             OriginalAmount = q.FromAmount,
@@ -28,7 +31,11 @@ public sealed class GetPaymentQuoteQueryHandler(
             PaidCurrencyCode = q.ToCode,
             AppliedRate = q.Rate,
             SameCurrency = q.SameCurrency,
-            RateValidFromUtc = q.RateValidFromUtc
+            RateValidFromUtc = q.RateValidFromUtc,
+            BaseCurrencyCode = q.BaseCode,
+            OriginalRateToBase = q.FromRateToBase,
+            PaidRateToBase = q.ToRateToBase,
+            Steps = ConversionExplainer.Steps(snapshot)
         };
     }
 }

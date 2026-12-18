@@ -89,4 +89,8 @@ public static class ContractTexts
     }
 
     private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text[1..];
+
+    /// <summary>1.95583 -> "1,95583", 1 -> "1,00" (at least two and at most twelve decimals).</summary>
+    public static string Rate(decimal value) => value.ToString("0.00##########", Inv).Replace('.', ',');
+
 }

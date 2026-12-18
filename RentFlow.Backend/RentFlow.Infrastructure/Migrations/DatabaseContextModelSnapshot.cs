@@ -588,6 +588,11 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
 
+                    b.Property<string>("BaseCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
                     b.Property<int>("ContractId")
                         .HasColumnType("int");
 
@@ -629,12 +634,20 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int>("OriginalCurrencyId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("OriginalRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
                     b.Property<decimal>("PaidAmount")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("PaidCurrencyId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("PaidRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
 
                     b.Property<int>("PayerId")
                         .HasColumnType("int");
@@ -647,6 +660,9 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<DateTime?>("RateValidFromUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("RecordedById")
                         .HasColumnType("int");
 
@@ -655,6 +671,9 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<int?>("ResolvedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundingRuleVersion")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")

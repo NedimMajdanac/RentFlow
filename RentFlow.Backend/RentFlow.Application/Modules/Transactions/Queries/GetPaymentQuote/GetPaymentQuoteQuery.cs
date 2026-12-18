@@ -24,6 +24,12 @@ public sealed class PaymentQuoteDto
     public required decimal AppliedRate { get; init; }
     public required bool SameCurrency { get; init; }
     public required DateTime? RateValidFromUtc { get; init; }
+    public required string BaseCurrencyCode { get; init; }
+    public required decimal OriginalRateToBase { get; init; }
+    public required decimal PaidRateToBase { get; init; }
+
+    /// <summary>The conversion in plain steps (the same text the transaction will show later).</summary>
+    public required List<string> Steps { get; init; }
 }
 
 public sealed class GetPaymentQuoteQueryValidator : AbstractValidator<GetPaymentQuoteQuery>
