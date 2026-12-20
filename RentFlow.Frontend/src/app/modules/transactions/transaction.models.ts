@@ -46,6 +46,9 @@ export interface TransactionItem {
 
   canResolve: boolean;
   refunds: TransactionRefund[];
+    
+  refundableAmount: number;
+  canRefund: boolean;
 }
 
 export interface Installment {
@@ -155,3 +158,20 @@ export interface TransactionListQuery {
   pageNumber: number;
   pageSize: number;
 }
+
+export type RefundStatus = 'Pending' | 'Completed' | 'Failed';
+
+export interface TransactionRefund {
+  id: number;
+  status: RefundStatus;
+  refundDate: string;
+  amount: number;
+  currencyCode: string;
+  transactionAmount: number;
+  contractAmount: number;
+  reason: string | null;
+  resolutionNote: string | null;
+  createdAtUtc: string;
+  canResolve: boolean;
+}
+
