@@ -204,6 +204,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./modules/transactions/list/transactions-page.component').then((m) => m.TransactionsPageComponent),
       },
+      {
+        path: 'transactions/refunds',
+        data: { title: 'Transakcije' },
+        loadComponent: () =>
+          import('./modules/refunds/list/refunds-page.component').then((m) => m.RefundsPageComponent),
+      },
 
       ...PLACEHOLDERS.map(([path, title]) => ({
         path,
