@@ -19,7 +19,7 @@ namespace RentFlow.API.Controllers;
 public sealed class RefundsController(ISender mediator) : ControllerBase
 {
     /// <summary>Optional explanation the returning side leaves with a decision.</summary>
-    public sealed record DecisionBody(string? Note);
+    public sealed record RefundDecisionBody(string? Note);
 
     [HttpPost]
     public async Task<IActionResult> Record(RecordRefundCommand command, CancellationToken ct)
@@ -30,11 +30,11 @@ public sealed class RefundsController(ISender mediator) : ControllerBase
     }
 
     [HttpPost("{id:int}/confirm")]
-    public Task<ResolveRefundCommandDto> Confirm(int id, [FromBody] DecisionBody? body, CancellationToken ct)
+    public Task<ResolveRefundCommandDto> Confirm(int id, [FromBody] RefundDecisionBody? body, CancellationToken ct)
         => mediator.Send(new ResolveRefundCommand(id, TransactionAction.Confirm, body?.Note), ct);
 
     [HttpPost("{id:int}/fail")]
-    public Task<ResolveRefundCommandDto> Fail(int id, [FromBody] DecisionBody? body, CancellationToken ct)
+    public Task<ResolveRefundCommandDto> Fail(int id, [FromBody] RefundDecisionBody? body, CancellationToken ct)
         => mediator.Send(new ResolveRefundCommand(id, TransactionAction.Fail, body?.Note), ct);
 
     [HttpGet("my")]
