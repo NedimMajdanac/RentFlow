@@ -98,6 +98,13 @@ public sealed class RecordTransactionCommandHandler(
                     : live.Where(t => t.Purpose == purpose))
                 .SumAsync(t => t.OriginalAmount, ct);
 
+            var refunds = ctx.Refunds.Where(r => !r.IsDeleted && r.Status == RefundStatus.Completed && r.Transaction.ContractId == contract.Id);
+            var refunded = await (purpose == TransactionPurpose.Rent
+                    ? refunds.Where(r => r.Transaction.InstallmentId == installmentId)
+                    : refunds.Where(r => r.Transaction.Purpose == purpose))
+                .SumAsync(r => r.ContractAmount, ct);
+            used = Math.Max(0m, used - refunded);
+
             var remaining = PaymentMath.Remaining(max, used);
             if (cmd.Amount > remaining)
                 throw Problems.Invalid("amount", remaining <= 0
