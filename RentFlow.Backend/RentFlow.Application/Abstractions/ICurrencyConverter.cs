@@ -16,7 +16,9 @@ public interface ICurrencyConverter
     /// Converts an amount using the rate that was valid at the end of the given day (the rate history).
     /// Problems are reported as validation errors on the fields "currencyId" (source) and "paidCurrencyId" (target).
     /// </summary>
-    Task<ConversionResult> ConvertAsync(decimal amount, int fromCurrencyId, int toCurrencyId, DateOnly date, CancellationToken ct);
+    Task<ConversionResult> ConvertAsync(
+        decimal amount, int fromCurrencyId, int toCurrencyId, DateOnly date, CancellationToken ct,
+        string fromField = "currencyId", string toField = "paidCurrencyId");
 
     /// <summary>The configured currencies that exist in the database, ordered by code.</summary>
     Task<IReadOnlyList<SupportedCurrency>> GetSupportedAsync(CancellationToken ct);
