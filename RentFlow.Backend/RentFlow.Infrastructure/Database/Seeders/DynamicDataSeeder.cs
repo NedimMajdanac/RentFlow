@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RentFlow.Application.Modules.Currencies.Common;
+using RentFlow.Application.Modules.Refunds.Common;
 using RentFlow.Domain.Entities;
 using RentFlow.Domain.Entities.Deals;
 using RentFlow.Domain.Entities.Finance;
@@ -242,8 +243,19 @@ public sealed class DynamicDataSeeder(DatabaseContext db, IPasswordHasher<UserEn
             if (inEur)
                 tx.Refunds.Add(new RefundEntity
                 {
-                    Amount = 20, Currency = eur, ExchangeRate = eurRate, AppliedRate = EurToBam,
-                    Reason = "Povrat dijela uplate (korekcija obračuna)", CreatedBy = owner1
+                    Amount = 20, Currency = eur, 
+                    Reason = "Povrat dijela uplate (korekcija obračuna)", 
+                    CreatedBy = owner1,
+                    Status = RefundStatus.Pending,                   
+                    RefundDate = today,
+                    TransactionAmount = 20m,                         
+                    ContractAmount = RefundMath.ContractEffect(tx.PaidAmount, tx.OriginalAmount, 0m, 0m, 20m),   
+                    AppliedRate = 1m,                                
+                    ExchangeRate = null,
+                    BaseCurrencyCode = "BAM",
+                    SourceRateToBase = 1m,
+                    RefundRateToBase = 1m,
+                    RoundingRuleVersion = CurrencyRules.RuleVersion,
                 });
         }
 
