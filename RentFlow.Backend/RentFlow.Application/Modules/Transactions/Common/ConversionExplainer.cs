@@ -11,7 +11,7 @@ public static class ConversionExplainer
           $"÷ {ContractTexts.Rate(s.PaidRateToBase)} = {ContractTexts.Money(s.PaidAmount, s.PaidCurrencyCode)}";
 
     /// <summary>The conversion in plain steps. Built only from the stored snapshot.</summary>
-    public static List<string> Steps(ConversionSnapshot s)
+    public static List<string> Steps(ConversionSnapshot s, string dayLabel = "uplate")
     {
         var steps = new List<string>
         {
@@ -30,8 +30,8 @@ public static class ConversionExplainer
             steps.Add($"1 {s.PaidCurrencyCode} = {ContractTexts.Rate(s.PaidRateToBase)} {s.BaseCurrencyCode}");
 
         steps.Add(s.RateValidFromUtc is { } from
-            ? $"Korišten je kurs koji je važio na dan uplate ({ContractTexts.Date(s.RateDate)}), na snazi od {ContractTexts.Date(DateOnly.FromDateTime(from))}."
-            : $"Korišten je kurs koji je važio na dan uplate ({ContractTexts.Date(s.RateDate)}).");
+        ? $"Korišten je kurs koji je važio na dan {dayLabel} ({ContractTexts.Date(s.RateDate)}), na snazi od {ContractTexts.Date(DateOnly.FromDateTime(from))}."
+        : $"Korišten je kurs koji je važio na dan {dayLabel} ({ContractTexts.Date(s.RateDate)}).");
 
         steps.Add($"Račun: {Formula(s)}");
         steps.Add($"Primijenjeni kurs: 1 {s.OriginalCurrencyCode} = {ContractTexts.Rate(s.AppliedRate)} {s.PaidCurrencyCode}");
