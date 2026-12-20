@@ -7,6 +7,8 @@
     <a class="btn" routerLink="/contracts">Ugovori</a>
   </header>
 
+  <div class="switch"><app-transactions-switch active="payments" /></div>
+
   <!-- SUMMARY -->
   <section class="stats" aria-label="Sažetak" [attr.aria-busy]="!summary()">
     <button type="button" class="stat stat--action" [class.stat--alert]="(summary()?.pendingToConfirm ?? 0) > 0"
@@ -100,7 +102,10 @@
     } @else {
       <div class="list" [class.is-loading]="loading()">
         @for (t of items(); track t.id) {
-          <app-transaction-card [item]="t" [showContract]="true" (resolve)="resolveTarget.set($event)" />
+          <app-transaction-card [item]="t" [showContract]="true"
+                      (resolve)="resolveTarget.set($event)"
+                      (refund)="refundTarget.set($event)"
+                      (resolveRefund)="refundDecision.set($event)" />
         }
       </div>
     }
@@ -136,4 +141,20 @@
 
 @if (toast(); as t) {
   <div class="toast" role="status" aria-live="polite">{{ t.text }}</div>
+}
+
+@if (refundTarget(); as p) {
+  <app-record-refund-dialog [payment]="p"
+                            (saved)="onRefunded($event)"
+                            (stale)="onStale()"
+                            (closed)="refundTarget.set(null)" />
+}
+
+@if (refundDecision(); as d) {
+  <app-resolve-refund-dialog [refundId]="d.refund.id"
+                             [action]="d.action"
+                             [lines]="refundLines(d)"
+                             (done)="onRefundResolved($event)"
+                             (stale)="onStale()"
+                             (closed)="refundDecision.set(null)" />
 }

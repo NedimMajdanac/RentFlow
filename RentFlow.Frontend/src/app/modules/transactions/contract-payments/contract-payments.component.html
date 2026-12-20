@@ -33,6 +33,9 @@
         Vlasnik još nije potvrdio {{ announcedByMe() }} {{ announcedByMe() === 1 ? 'vašu prijavljenu uplatu' : 'vaše prijavljene uplate' }}.
       </div>
     }
+    @if (refundsAwaitingMe() > 0) {
+      <div class="banner" role="status">Povrati koji čekaju vašu potvrdu: {{ refundsAwaitingMe() }}. Pregledajte ih u historiji ispod.</div>
+    }
 
     <!-- summary -->
     <div class="stats">
@@ -47,6 +50,10 @@
       <span [style.width.%]="progress()"></span>
     </div>
     <small class="muted bar__label">Plaćeno {{ progress() }}% dogovorenog iznosa</small>
+
+    @if (refundedTotal() > 0) {
+      <small class="muted">Vraćeno (već oduzeto od plaćenog): {{ money(refundedTotal()) }}</small>
+    }
 
     @if (d.summary.overdueCount > 0) {
       <div class="alert" role="status">
@@ -112,7 +119,10 @@
     @if (d.transactions.length) {
       <div class="list">
         @for (t of d.transactions; track t.id) {
-          <app-transaction-card [item]="t" (resolve)="resolveTarget.set($event)" />
+          <app-transaction-card [item]="t"
+                      (resolve)="resolveTarget.set($event)"
+                      (refund)="refundTarget.set($event)"
+                      (resolveRefund)="refundDecision.set($event)" />
         }
       </div>
     } @else {
@@ -142,4 +152,20 @@
 
 @if (toast(); as t) {
   <div class="toast" [class.toast--error]="t.kind === 'error'" role="status" aria-live="polite">{{ t.text }}</div>
+}
+
+@if (refundTarget(); as p) {
+  <app-record-refund-dialog [payment]="p"
+                            (saved)="onRefunded($event)"
+                            (stale)="reload()"
+                            (closed)="refundTarget.set(null)" />
+}
+
+@if (refundDecision(); as d) {
+  <app-resolve-refund-dialog [refundId]="d.refund.id"
+                             [action]="d.action"
+                             [lines]="refundLines(d)"
+                             (done)="onRefundResolved($event)"
+                             (stale)="reload()"
+                             (closed)="refundDecision.set(null)" />
 }

@@ -20,6 +20,11 @@ import {
   TransactionStatus,
   TransactionSummary,
 } from '../transaction.models';
+import { RecordRefundDialogComponent } from '../../refunds/record/record-refund-dialog.component';
+import { ResolveRefundDialogComponent } from '../../refunds/resolve/resolve-refund-dialog.component';
+import { RecordRefundResult, RefundDecisionRequest, ResolveRefundResult } from '../../refunds/refund.models';
+import { nestedRefundLines, resolvedMessage, savedMessage } from '../../refunds/shared/refund-lines';
+import { TransactionsSwitchComponent } from '../shared/transactions-switch.component';
 
 const PAGE_SIZE = 10;
 
@@ -32,7 +37,7 @@ const rangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-transactions-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TransactionCardComponent, ResolveTransactionDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, TransactionCardComponent, ResolveTransactionDialogComponent,TransactionsSwitchComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent],
   templateUrl: './transactions-page.component.html',
   styleUrl: './transactions-page.component.css',
 })
@@ -87,6 +92,27 @@ export class TransactionsPageComponent {
     items.push(total);
     return items;
   });
+
+  readonly refundTarget = signal<TransactionItem | null>(null);
+  readonly refundDecision = signal<RefundDecisionRequest | null>(null);
+
+  refundLines(d: RefundDecisionRequest): string[] {
+    return nestedRefundLines(d);
+  }
+
+  onRefunded(res: RecordRefundResult): void {
+    this.refundTarget.set(null);
+    this.reload$.next();
+    this.loadSummary();
+    this.showToast(savedMessage(res));
+  }
+
+  onRefundResolved(res: ResolveRefundResult): void {
+    this.refundDecision.set(null);
+    this.reload$.next();
+    this.loadSummary();
+    this.showToast(resolvedMessage(res));
+  }
 
   private readonly reload$ = new Subject<void>();
 
