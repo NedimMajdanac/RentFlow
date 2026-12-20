@@ -197,6 +197,11 @@ public sealed class ListingLifecycle(IAppDbContext ctx, TimeProvider time) : ILi
                      && t.Purpose == TransactionPurpose.Sale && t.Status == TransactionStatus.Completed)
             .SumAsync(t => t.OriginalAmount, ct);
 
+        paid -= await ctx.Refunds
+            .Where(r => !r.IsDeleted && r.Status == RefundStatus.Completed
+                     && r.Transaction.ContractId == contract.Id && r.Transaction.Purpose == TransactionPurpose.Sale)
+            .SumAsync(r => r.ContractAmount, ct);
+
         if (!PaymentMath.IsCovered(contract.Amount, paid))
         {
             var code = await ctx.Currencies.Where(c => c.Id == contract.CurrencyId).Select(c => c.Code).FirstAsync(ct);
