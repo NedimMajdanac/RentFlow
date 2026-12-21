@@ -32,5 +32,7 @@ public interface IAppDbContext
 
     DbSet<ListingViewEntity> ListingViews { get; }
 
+    DbSet<TransactionCurrencyChangeEntity> TransactionCurrencyChanges { get; }
+
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

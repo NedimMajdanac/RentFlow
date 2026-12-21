@@ -631,6 +631,76 @@ namespace RentFlow.Infrastructure.Migrations
                     b.ToTable("RentInstallments", (string)null);
                 });
 
+            modelBuilder.Entity("RentFlow.Domain.Entities.Finance.TransactionCurrencyChangeEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ChangedById")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("NewAppliedRate")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("NewPaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("NewPaidCurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("NewPaidRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal>("PreviousAppliedRate")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.Property<decimal>("PreviousPaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("PreviousPaidCurrencyId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PreviousPaidRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
+                    b.Property<int>("TransactionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedById");
+
+                    b.HasIndex("NewPaidCurrencyId");
+
+                    b.HasIndex("PreviousPaidCurrencyId");
+
+                    b.HasIndex("TransactionId");
+
+                    b.ToTable("TransactionCurrencyChanges", (string)null);
+                });
+
             modelBuilder.Entity("RentFlow.Domain.Entities.Finance.TransactionEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -1495,6 +1565,41 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Navigation("Currency");
                 });
 
+            modelBuilder.Entity("RentFlow.Domain.Entities.Finance.TransactionCurrencyChangeEntity", b =>
+                {
+                    b.HasOne("RentFlow.Domain.Entities.Identity.UserEntity", "ChangedBy")
+                        .WithMany()
+                        .HasForeignKey("ChangedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RentFlow.Domain.Entities.Finance.CurrencyEntity", "NewPaidCurrency")
+                        .WithMany()
+                        .HasForeignKey("NewPaidCurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RentFlow.Domain.Entities.Finance.CurrencyEntity", "PreviousPaidCurrency")
+                        .WithMany()
+                        .HasForeignKey("PreviousPaidCurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RentFlow.Domain.Entities.Finance.TransactionEntity", "Transaction")
+                        .WithMany("CurrencyChanges")
+                        .HasForeignKey("TransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ChangedBy");
+
+                    b.Navigation("NewPaidCurrency");
+
+                    b.Navigation("PreviousPaidCurrency");
+
+                    b.Navigation("Transaction");
+                });
+
             modelBuilder.Entity("RentFlow.Domain.Entities.Finance.TransactionEntity", b =>
                 {
                     b.HasOne("RentFlow.Domain.Entities.Deals.ContractEntity", "Contract")
@@ -1701,6 +1806,8 @@ namespace RentFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("RentFlow.Domain.Entities.Finance.TransactionEntity", b =>
                 {
+                    b.Navigation("CurrencyChanges");
+
                     b.Navigation("Refunds");
                 });
 
