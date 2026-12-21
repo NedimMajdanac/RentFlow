@@ -36,17 +36,33 @@ public static class TransactionProjections
         CanResolve = t.Status == TransactionStatus.Pending
                      && t.Contract.BuyerOrTenantId != userId
                      && (t.Contract.SellerOrLandlordId == userId || isAdmin),
+        RefundableAmount = t.Status == TransactionStatus.Completed
+            ? t.PaidAmount - t.Refunds.Where(r => !r.IsDeleted && r.Status != RefundStatus.Failed).Sum(r => r.TransactionAmount)
+            : 0m,
+        CanRefund = t.Status == TransactionStatus.Completed
+            && t.Contract.BuyerOrTenantId != userId
+            && (t.Contract.SellerOrLandlordId == userId || isAdmin)
+            && !(t.Contract.ContractType == ContractType.Sale && t.Contract.Status == ContractStatus.Completed)
+            && t.PaidAmount - t.Refunds.Where(r => !r.IsDeleted && r.Status != RefundStatus.Failed).Sum(r => r.TransactionAmount) > 0,
         Refunds = t.Refunds
             .Where(r => !r.IsDeleted)
             .OrderBy(r => r.CreatedAtUtc)
             .Select(r => new TransactionRefundDto
             {
                 Id = r.Id,
+                Status = r.Status,
+                RefundDate = r.RefundDate,
                 Amount = r.Amount,
                 CurrencyCode = r.Currency.Code,
+                TransactionAmount = r.TransactionAmount,
+                ContractAmount = r.ContractAmount,
                 Reason = r.Reason,
-                CreatedAtUtc = r.CreatedAtUtc
+                ResolutionNote = r.ResolutionNote,
+                CreatedAtUtc = r.CreatedAtUtc,
+                CanResolve = r.Status == RefundStatus.Pending
+                 && t.Contract.BuyerOrTenantId != userId
+                 && (t.Contract.SellerOrLandlordId == userId || isAdmin)
             })
-            .ToList()
+        .ToList(),
     };
 }

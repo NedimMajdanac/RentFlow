@@ -42,19 +42,20 @@ public sealed class CurrencyConverter(IAppDbContext ctx, IOptions<CurrencyOption
         => _ = await LoadSupportedAsync(currencyId, field, ct);
 
     public async Task<ConversionResult> ConvertAsync(
-        decimal amount, int fromCurrencyId, int toCurrencyId, DateOnly date, CancellationToken ct)
+        decimal amount, int fromCurrencyId, int toCurrencyId, DateOnly date, CancellationToken ct,
+        string fromField = "currencyId", string toField = "paidCurrencyId")
     {
         if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount), "The amount must not be negative.");
 
-        var from = await LoadSupportedAsync(fromCurrencyId, "currencyId", ct);
-        var to = fromCurrencyId == toCurrencyId ? from : await LoadSupportedAsync(toCurrencyId, "paidCurrencyId", ct);
-        
+        var from = await LoadSupportedAsync(fromCurrencyId, fromField, ct);
+        var to = fromCurrencyId == toCurrencyId ? from : await LoadSupportedAsync(toCurrencyId, toField, ct);
+
         if (from.Id == to.Id)
             return new ConversionResult(
                 from.Id, from.Code, amount, 1m, to.Id, to.Code, amount, 1m, 1m, Base, null, null, CurrencyRules.RuleVersion);
 
-        var fromRate = await RateToBaseAsync(from, date, "currencyId", ct);
-        var toRate = await RateToBaseAsync(to, date, "paidCurrencyId", ct);
+        var fromRate = await RateToBaseAsync(from, date, fromField, ct);
+        var toRate = await RateToBaseAsync(to, date, toField, ct);
 
         var converted = MoneyMath.Convert(amount, fromRate.Rate, toRate.Rate);
         if (amount > 0 && converted <= 0)

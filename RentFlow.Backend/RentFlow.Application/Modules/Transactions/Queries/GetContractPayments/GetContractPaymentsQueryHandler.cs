@@ -48,7 +48,9 @@ namespace RentFlow.Application.Modules.Transactions.Queries.GetContractPayments
                 .Select(TransactionProjections.Item(userId, isAdmin))
                 .ToListAsync(ct);
 
-            var facts = items.Select(t => new PaymentFacts(t.Purpose, t.Status, t.OriginalAmount, t.InstallmentId)).ToList();
+            var facts = items.Select(t => new PaymentFacts(
+                t.Purpose, t.Status, t.OriginalAmount, t.InstallmentId,
+                t.Refunds.Where(r => r.Status == RefundStatus.Completed).Sum(r => r.ContractAmount))).ToList();
             var installments = PaymentSummaries.Installments(installmentRows, facts, today);
 
             var allowed = TransactionRules.AllowedPurposes(contract.ContractType, contract.Status);

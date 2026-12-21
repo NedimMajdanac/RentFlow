@@ -3,7 +3,10 @@
 namespace RentFlow.Application.Modules.Transactions.Common;
 
 public sealed record InstallmentFacts(int Id, DateOnly DueDate, decimal Amount, InstallmentStatus Status);
-public sealed record PaymentFacts(TransactionPurpose Purpose, TransactionStatus Status, decimal Amount, int? InstallmentId);
+
+/// <param name="Refunded">Completed refunds of this payment, in the contract currency (they reopen the obligation).</param>
+public sealed record PaymentFacts(
+    TransactionPurpose Purpose, TransactionStatus Status, decimal Amount, int? InstallmentId, decimal Refunded = 0m);
 
 public static class PaymentSummaries
 {
@@ -12,7 +15,7 @@ public static class PaymentSummaries
     {
         decimal Sum(int id, TransactionStatus status) => payments
             .Where(p => p.InstallmentId == id && p.Purpose == TransactionPurpose.Rent && p.Status == status)
-            .Sum(p => p.Amount);
+            .Sum(p => status == TransactionStatus.Completed ? p.Amount - p.Refunded : p.Amount);
 
         return installments.OrderBy(i => i.DueDate).Select(i =>
         {
@@ -43,7 +46,7 @@ public static class PaymentSummaries
 
         decimal Of(TransactionStatus status) => payments
             .Where(p => p.Status == status && p.Purpose != TransactionPurpose.Other)
-            .Sum(p => p.Amount);
+            .Sum(p => status == TransactionStatus.Completed ? p.Amount - p.Refunded : p.Amount);
 
         var paid = Of(TransactionStatus.Completed);
         var pending = Of(TransactionStatus.Pending);
@@ -60,7 +63,7 @@ public static class PaymentSummaries
             OverdueCount = overdue.Count,
             OtherPaid = payments
                 .Where(p => p.Purpose == TransactionPurpose.Other && p.Status == TransactionStatus.Completed)
-                .Sum(p => p.Amount)
+                .Sum(p => p.Amount - p.Refunded)
         };
     }
 }

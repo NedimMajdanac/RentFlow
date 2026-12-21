@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Refunds.Queries.GetTransactionRefunds;
 using RentFlow.Application.Modules.Transactions.Commands.RecordTransaction;
 using RentFlow.Application.Modules.Transactions.Commands.ResolveTransaction;
 using RentFlow.Application.Modules.Transactions.Common;
@@ -69,4 +70,9 @@ public sealed class TransactionsController(ISender mediator) : ControllerBase
     [Authorize(Policy = AuthPolicies.AdminOnly)]
     public Task<ConversionAuditDto> AuditConversions(CancellationToken ct)
         => mediator.Send(new AuditTransactionConversionsQuery(), ct);
+
+    /// <summary>What was refunded for a payment, what can still be refunded, and every refund with its status.</summary>
+    [HttpGet("{id:int}/refunds")]
+    public Task<TransactionRefundsDto> GetRefunds(int id, CancellationToken ct)
+        => mediator.Send(new GetTransactionRefundsQuery(id), ct);
 }

@@ -17,11 +17,18 @@ import {
   ResolveRequest,
   ResolveResult,
 } from '../transaction.models';
+import { RecordRefundDialogComponent } from '../../refunds/record/record-refund-dialog.component';
+import { ResolveRefundDialogComponent } from '../../refunds/resolve/resolve-refund-dialog.component';
+import { RecordRefundResult, RefundDecisionRequest, ResolveRefundResult } from '../../refunds/refund.models';
+import { refundedOnContract } from '../../refunds/shared/refund-math';
+import { nestedRefundLines, resolvedMessage, savedMessage } from '../../refunds/shared/refund-lines';
+import { TransactionItem } from '../transaction.models'; // add to the existing import from '../transaction.models'
+
 
 @Component({
   selector: 'app-contract-payments',
   standalone: true,
-  imports: [TransactionCardComponent, RecordPaymentDialogComponent, ResolveTransactionDialogComponent],
+  imports: [TransactionCardComponent, RecordPaymentDialogComponent, ResolveTransactionDialogComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent],
   templateUrl: './contract-payments.component.html',
   styleUrl: './contract-payments.component.css',
 })
@@ -60,6 +67,31 @@ export class ContractPaymentsComponent implements OnInit {
     const s = this.data()?.summary;
     return s && s.agreed > 0 ? Math.min(100, Math.round((s.paid / s.agreed) * 100)) : 0;
   });
+
+  readonly refundTarget = signal<TransactionItem | null>(null);
+readonly refundDecision = signal<RefundDecisionRequest | null>(null);
+
+readonly refundedTotal = computed(() => refundedOnContract(this.data()?.transactions ?? []));
+
+readonly refundsAwaitingMe = computed(
+  () => this.data()?.transactions.reduce((n, t) => n + t.refunds.filter((r) => r.canResolve).length, 0) ?? 0,
+);
+
+refundLines(d: RefundDecisionRequest): string[] {
+  return nestedRefundLines(d);
+}
+
+onRefunded(res: RecordRefundResult): void {
+  this.refundTarget.set(null);
+  this.reload(); 
+  this.showToast(savedMessage(res));
+}
+
+onRefundResolved(res: ResolveRefundResult): void {
+  this.refundDecision.set(null);
+  this.reload();
+  this.showToast(resolvedMessage(res));
+}
 
   private readonly load$ = new Subject<boolean>();
 

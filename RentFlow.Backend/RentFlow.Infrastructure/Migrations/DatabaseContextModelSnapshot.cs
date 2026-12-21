@@ -494,6 +494,15 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasPrecision(18, 6)
                         .HasColumnType("decimal(18,6)");
 
+                    b.Property<string>("BaseCurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nvarchar(3)");
+
+                    b.Property<decimal>("ContractAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -506,28 +515,74 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Property<int?>("ExchangeRateId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ExecutedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("ModifiedAtUtc")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("RateValidFromUtc")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly>("RefundDate")
+                        .HasColumnType("date");
+
+                    b.Property<decimal>("RefundRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int?>("ResolvedById")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundingRuleVersion")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SourceRateToBase")
+                        .HasPrecision(28, 12)
+                        .HasColumnType("decimal(28,12)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("TransactionAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("TransactionId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CreatedById");
-
                     b.HasIndex("CurrencyId");
 
                     b.HasIndex("ExchangeRateId");
 
+                    b.HasIndex("RefundDate");
+
+                    b.HasIndex("ResolvedById");
+
                     b.HasIndex("TransactionId");
+
+                    b.HasIndex("CreatedById", "IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("[IdempotencyKey] IS NOT NULL AND [IsDeleted] = 0");
 
                     b.ToTable("Refunds", (string)null);
                 });
@@ -1399,6 +1454,11 @@ namespace RentFlow.Infrastructure.Migrations
                         .HasForeignKey("ExchangeRateId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("RentFlow.Domain.Entities.Identity.UserEntity", "ResolvedBy")
+                        .WithMany()
+                        .HasForeignKey("ResolvedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("RentFlow.Domain.Entities.Finance.TransactionEntity", "Transaction")
                         .WithMany("Refunds")
                         .HasForeignKey("TransactionId")
@@ -1410,6 +1470,8 @@ namespace RentFlow.Infrastructure.Migrations
                     b.Navigation("Currency");
 
                     b.Navigation("ExchangeRate");
+
+                    b.Navigation("ResolvedBy");
 
                     b.Navigation("Transaction");
                 });

@@ -6,10 +6,16 @@ namespace RentFlow.Application.Modules.Transactions.Common;
 public sealed class TransactionRefundDto
 {
     public required int Id { get; init; }
-    public required decimal Amount { get; init; }
+    public required RefundStatus Status { get; init; }
+    public required DateOnly RefundDate { get; init; }
+    public required decimal Amount { get; init; }              // what was returned, in the refund currency
     public required string CurrencyCode { get; init; }
+    public required decimal TransactionAmount { get; init; }   // the same, in the currency of the payment
+    public required decimal ContractAmount { get; init; }      // the effect on the obligation, in the contract currency
     public required string? Reason { get; init; }
+    public required string? ResolutionNote { get; init; }
     public required DateTime CreatedAtUtc { get; init; }
+    public required bool CanResolve { get; init; }
 }
 
 public sealed class TransactionItemDto
@@ -48,6 +54,12 @@ public sealed class TransactionItemDto
     public required List<TransactionRefundDto> Refunds { get; init; }
 
     public string DocumentNumber => ContractDocumentNumber.For(ContractType, ContractId);
+
+    /// <summary>What can still be refunded, in the currency of the payment (rejected refunds do not count; pending ones are reserved).</summary>
+    public required decimal RefundableAmount { get; init; }
+
+    /// <summary>The current user can record a refund for this payment.</summary>
+    public required bool CanRefund { get; init; }
 }
 
 public sealed class InstallmentDto

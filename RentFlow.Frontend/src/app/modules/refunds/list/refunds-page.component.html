@@ -1,0 +1,142 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>Transakcije</h1>
+      <p>Pratite povrate novca po vašim ugovorima i odlučite o povratima na čekanju.</p>
+    </div>
+    <a class="btn" routerLink="/contracts">Ugovori</a>
+  </header>
+
+  <div class="switch"><app-transactions-switch active="refunds" /></div>
+
+  <!-- SUMMARY -->
+  <section class="stats" aria-label="Sažetak povrata" [attr.aria-busy]="!summary()">
+    <button type="button" class="stat stat--action" [class.stat--alert]="(summary()?.pending ?? 0) > 0" (click)="showPending()">
+      <span class="stat__label">Na čekanju</span>
+      <strong>{{ summary()?.pending ?? '…' }}</strong>
+      <small>Povrati koji čekaju potvrdu</small>
+    </button>
+
+    <div class="stat">
+      <span class="stat__label">Završeni povrati</span>
+      <strong>{{ summary()?.completed ?? '…' }}</strong>
+      <small>Povrati u kojima je novac vraćen</small>
+    </div>
+
+    <div class="stat">
+      <span class="stat__label">Vraćeno</span>
+      @for (t of totals(summary()?.issued); track t) { <strong class="money">{{ t }}</strong> }
+      @if (summary() && !summary()!.issued.length) { <strong class="money">—</strong> }
+      <small>Potvrđeni povrati koje ste vi izvršili</small>
+    </div>
+
+    <div class="stat">
+      <span class="stat__label">Dobijeno nazad</span>
+      @for (t of totals(summary()?.received); track t) { <strong class="money">{{ t }}</strong> }
+      @if (summary() && !summary()!.received.length) { <strong class="money">—</strong> }
+      <small>Potvrđeni povrati koje ste vi primili</small>
+    </div>
+  </section>
+
+  <div class="list-head">
+    <h2>Svi povrati <span class="total">{{ total() }} ukupno</span></h2>
+  </div>
+
+  <!-- FILTERS -->
+  <form class="filters" [formGroup]="filters" (ngSubmit)="$event.preventDefault()" role="search">
+    <div class="filters__row filters__row--refunds">
+      <select formControlName="role" aria-label="Moja uloga u povratu">
+        <option value="Any">Sve uloge</option>
+        <option value="Issued">Vraćeni (ja vraćam)</option>
+        <option value="Received">Primljeni (meni se vraća)</option>
+      </select>
+
+      <select formControlName="status" aria-label="Status povrata">
+        <option value="">Svi statusi</option>
+        @for (o of statusOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+      </select>
+
+      <label class="date">
+        <span>Od</span>
+        <input type="date" formControlName="from" aria-label="Datum povrata od" [class.is-invalid]="rangeInvalid" />
+      </label>
+      <label class="date">
+        <span>Do</span>
+        <input type="date" formControlName="to" aria-label="Datum povrata do" [class.is-invalid]="rangeInvalid" />
+      </label>
+    </div>
+
+    @if (rangeInvalid) { <small class="error" role="alert">Krajnji datum ne može biti prije početnog.</small> }
+    @if (activeFilters() > 0) {
+      <div class="filters__clear"><button type="button" class="text-btn" (click)="clearFilters()">Očisti filtere ({{ activeFilters() }})</button></div>
+    }
+  </form>
+
+  <!-- LIST -->
+  <section class="panel" [attr.aria-busy]="loading()">
+    @if (error()) {
+      <div class="state state--error">
+        <p>{{ error() }}</p>
+        <button type="button" class="btn" (click)="retry()">Pokušaj ponovo</button>
+      </div>
+    } @else if (loading() && !items().length) {
+      <div class="state"><p>Učitavanje povrata...</p></div>
+    } @else if (showEmptyAll()) {
+      <div class="state">
+        <h2>Još nema povrata</h2>
+        <p>Povrat se evidentira uz potvrđenu uplatu, u ugovoru ili na ekranu Uplate.</p>
+        <a class="btn" routerLink="/transactions">Pogledaj uplate</a>
+      </div>
+    } @else if (showNoResults()) {
+      <div class="state">
+        <h2>Nema rezultata</h2>
+        <p>Nijedan povrat ne odgovara odabranim filterima.</p>
+        <button type="button" class="btn btn--light" (click)="clearFilters()">Prikaži sve povrate</button>
+      </div>
+    } @else {
+      <div class="list" [class.is-loading]="loading()">
+        @for (r of items(); track r.id) {
+          <app-refund-card [item]="r"
+                           (resolve)="resolveTarget.set($event)"
+                           (details)="detailsId.set($event.id)" />
+        }
+      </div>
+    }
+
+    @if (!error() && total() > 0) {
+      <footer class="pager">
+        <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} povrata</span>
+        @if (totalPages() > 1) {
+          <nav class="pager__nav" aria-label="Stranice">
+            <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+            @for (n of pageItems(); track $index) {
+              @if (n === '…') { <span class="pg pg--gap">…</span> }
+              @else {
+                <button type="button" class="pg" [class.pg--on]="n === page()"
+                        [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+              }
+            }
+            <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+          </nav>
+        }
+      </footer>
+    }
+  </section>
+</div>
+
+@if (resolveTarget(); as d) {
+  <app-resolve-refund-dialog [refundId]="d.item.id"
+                             [action]="d.action"
+                             [lines]="refundLines(d)"
+                             (done)="onResolved($event)"
+                             (stale)="onStale()"
+                             (closed)="resolveTarget.set(null)" />
+}
+
+@if (detailsId(); as id) {
+  <app-refund-details-dialog [refundId]="id" (closed)="detailsId.set(null)" />
+}
+
+@if (toast(); as t) {
+  <div class="toast" role="status" aria-live="polite">{{ t.text }}</div>
+}
