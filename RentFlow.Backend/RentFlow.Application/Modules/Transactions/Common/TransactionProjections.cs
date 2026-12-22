@@ -64,5 +64,25 @@ public static class TransactionProjections
                  && (t.Contract.SellerOrLandlordId == userId || isAdmin)
             })
         .ToList(),
+        PaidCurrencyId = t.PaidCurrencyId,
+        CanChangeCurrency = t.Status == TransactionStatus.Pending
+                    && (t.Contract.SellerOrLandlordId == userId || t.Contract.BuyerOrTenantId == userId || isAdmin),
+        CurrencyChanges = t.CurrencyChanges
+            .Where(c => !c.IsDeleted)
+            .OrderBy(c => c.CreatedAtUtc).ThenBy(c => c.Id)
+            .Select(c => new CurrencyChangeDto
+            {
+                Id = c.Id,
+                ChangedAtUtc = c.CreatedAtUtc,
+                ChangedByName = c.ChangedBy.Firstname + " " + c.ChangedBy.Lastname,
+                PreviousCurrencyCode = c.PreviousPaidCurrency.Code,   // TODO(starter): property name on CurrencyEntity
+                PreviousPaidAmount = c.PreviousPaidAmount,
+                PreviousAppliedRate = c.PreviousAppliedRate,
+                NewCurrencyCode = c.NewPaidCurrency.Code,
+                NewPaidAmount = c.NewPaidAmount,
+                NewAppliedRate = c.NewAppliedRate,
+                Note = c.Note
+            })
+            .ToList(),
     };
 }

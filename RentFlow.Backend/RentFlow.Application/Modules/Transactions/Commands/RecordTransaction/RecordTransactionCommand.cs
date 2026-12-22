@@ -27,6 +27,8 @@ public sealed record RecordTransactionCommand : IRequest<RecordTransactionComman
 
     /// <summary>A GUID made by the client for each open form: a retry with the same key returns the same transaction.</summary>
     public string? IdempotencyKey { get; init; }
+    /// <summary>The amount the person saw in the preview. If the conversion has changed since (a new rate), the payment is not recorded (409).</summary>
+    public decimal? ExpectedPaidAmount { get; init; }
 }
 
 public sealed class RecordTransactionCommandDto
@@ -55,5 +57,6 @@ public sealed class RecordTransactionCommandValidator : AbstractValidator<Record
         RuleFor(x => x.PaymentDate).NotEmpty().WithMessage("Unesite datum uplate.");
         RuleFor(x => x.Note).MaximumLength(TransactionRules.MaxNoteLength);
         RuleFor(x => x.IdempotencyKey).MaximumLength(64);
+        RuleFor(x => x.ExpectedPaidAmount).GreaterThan(0).When(x => x.ExpectedPaidAmount.HasValue);
     }
 }

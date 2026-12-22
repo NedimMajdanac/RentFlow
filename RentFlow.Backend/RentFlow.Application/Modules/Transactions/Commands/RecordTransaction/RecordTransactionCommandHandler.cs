@@ -76,6 +76,11 @@ public sealed class RecordTransactionCommandHandler(
         var quote = await converter.ConvertAsync(
             cmd.Amount, contract.CurrencyId, cmd.PaidCurrencyId ?? contract.CurrencyId, cmd.PaymentDate, ct);
 
+        if (!PaymentReview.Matches(cmd.ExpectedPaidAmount, null, quote.ToAmount, quote.ToCurrencyId))
+            throw Problems.Conflict(
+                $"Preračun se promijenio: uplata sada iznosi {ContractTexts.Money(quote.ToAmount, quote.ToCode)}. " +
+                "Pregledajte novi iznos i potvrdite ponovo.");
+
         if (cmd.Purpose == TransactionPurpose.Deposit && (contract.Deposit ?? 0m) <= 0m)
             throw Problems.Invalid("purpose", "Ugovor nema dogovoren depozit.");
 
