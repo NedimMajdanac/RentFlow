@@ -45,6 +45,9 @@ export interface TransactionItem {
   executedAtUtc: string | null;
 
   canResolve: boolean;
+  paidCurrencyId: number;
+  canChangeCurrency: boolean;
+  currencyChanges: CurrencyChange[];
   refunds: TransactionRefund[];
     
   refundableAmount: number;
@@ -106,6 +109,10 @@ export interface PaymentQuote {
   appliedRate: number;
   sameCurrency: boolean;
   rateValidFromUtc: string | null;
+  baseCurrencyCode: string;
+  originalRateToBase: number;
+  paidRateToBase: number;
+  steps: string[];
 }
 
 export interface PaymentQuoteRequest {
@@ -126,6 +133,7 @@ export interface RecordTransactionBody {
   status: 'Completed' | 'Pending' | null;
   note: string | null;
   idempotencyKey: string;
+  expectedPaidAmount: number | null;
 }
 
 export interface RecordTransactionResult {
@@ -175,3 +183,47 @@ export interface TransactionRefund {
   canResolve: boolean;
 }
 
+export interface CurrencyChange {
+  id: number;
+  changedAtUtc: string;
+  changedByName: string;
+  previousCurrencyCode: string;
+  previousPaidAmount: number;
+  previousAppliedRate: number;
+  newCurrencyCode: string;
+  newPaidAmount: number;
+  newAppliedRate: number;
+  note: string | null;
+}
+
+export interface CurrentConversion {
+  paidCurrencyId: number;
+  paidCurrencyCode: string;
+  paidAmount: number;
+  appliedRate: number;
+}
+
+export interface CurrencyChangePreview {
+  canChange: boolean;
+  cannotChangeReason: string | null;
+  current: CurrentConversion;
+  isChange: boolean;
+  proposed: PaymentQuote | null;
+}
+
+export interface ChangeCurrencyBody {
+  paidCurrencyId: number;
+  expectedPaidAmount: number;
+  note: string | null;
+}
+
+export interface ChangeCurrencyResult {
+  transactionId: number;
+  previousCurrencyCode: string;
+  previousPaidAmount: number;
+  previousAppliedRate: number;
+  currencyCode: string;
+  paidAmount: number;
+  appliedRate: number;
+  changedAtUtc: string;
+}

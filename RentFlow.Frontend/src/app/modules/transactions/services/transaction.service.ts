@@ -4,7 +4,10 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment.development';
 import { PagedResult } from '../../properties/property.models';
 import {
+  ChangeCurrencyBody,
+  ChangeCurrencyResult,
   ContractPayments,
+  CurrencyChangePreview,
   PaymentQuote,
   PaymentQuoteRequest,
   RecordTransactionBody,
@@ -14,6 +17,11 @@ import {
   TransactionListQuery,
   TransactionSummary,
 } from '../transaction.models';
+
+export interface ReviewedPayment {
+  paidAmount: number;
+  paidCurrencyId: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TransactionService {
@@ -33,8 +41,21 @@ export class TransactionService {
     return this.http.get<PaymentQuote>(`${this.base}/quote`, { params });
   }
 
-  confirm(id: number, note: string | null): Observable<ResolveResult> {
-    return this.http.post<ResolveResult>(`${this.base}/${id}/confirm`, { note });
+  currencyPreview(id: number, paidCurrencyId: number): Observable<CurrencyChangePreview> {
+    const params = new HttpParams().set('paidCurrencyId', paidCurrencyId);
+    return this.http.get<CurrencyChangePreview>(`${this.base}/${id}/currency-preview`, { params });
+  }
+
+  changeCurrency(id: number, body: ChangeCurrencyBody): Observable<ChangeCurrencyResult> {
+    return this.http.post<ChangeCurrencyResult>(`${this.base}/${id}/change-currency`, body);
+  }
+
+  confirm(id: number, note: string | null, reviewed?: ReviewedPayment): Observable<ResolveResult> {
+    return this.http.post<ResolveResult>(`${this.base}/${id}/confirm`, {
+      note,
+      expectedPaidAmount: reviewed?.paidAmount ?? null,
+      expectedPaidCurrencyId: reviewed?.paidCurrencyId ?? null,
+    });
   }
 
   fail(id: number, note: string | null): Observable<ResolveResult> {
