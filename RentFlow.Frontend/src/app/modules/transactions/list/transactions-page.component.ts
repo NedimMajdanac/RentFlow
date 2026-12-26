@@ -19,12 +19,15 @@ import {
   TransactionRole,
   TransactionStatus,
   TransactionSummary,
+  ChangeCurrencyResult 
 } from '../transaction.models';
 import { RecordRefundDialogComponent } from '../../refunds/record/record-refund-dialog.component';
 import { ResolveRefundDialogComponent } from '../../refunds/resolve/resolve-refund-dialog.component';
 import { RecordRefundResult, RefundDecisionRequest, ResolveRefundResult } from '../../refunds/refund.models';
 import { nestedRefundLines, resolvedMessage, savedMessage } from '../../refunds/shared/refund-lines';
 import { TransactionsSwitchComponent } from '../shared/transactions-switch.component';
+import { ChangeCurrencyDialogComponent } from '../change-currency/change-currency-dialog.component';
+
 
 const PAGE_SIZE = 10;
 
@@ -37,7 +40,7 @@ const rangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors |
 @Component({
   selector: 'app-transactions-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, TransactionCardComponent, ResolveTransactionDialogComponent,TransactionsSwitchComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, TransactionCardComponent, ResolveTransactionDialogComponent,TransactionsSwitchComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent, ChangeCurrencyDialogComponent],
   templateUrl: './transactions-page.component.html',
   styleUrl: './transactions-page.component.css',
 })
@@ -95,6 +98,15 @@ export class TransactionsPageComponent {
 
   readonly refundTarget = signal<TransactionItem | null>(null);
   readonly refundDecision = signal<RefundDecisionRequest | null>(null);
+
+  readonly changeTarget = signal<TransactionItem | null>(null);
+
+  onCurrencyChanged(res: ChangeCurrencyResult): void {
+    this.changeTarget.set(null);
+    this.reload$.next();
+    this.loadSummary();
+    this.showToast(`Valuta uplate je promijenjena: ${formatMoney(res.paidAmount, res.currencyCode)}.`);
+  }
 
   refundLines(d: RefundDecisionRequest): string[] {
     return nestedRefundLines(d);

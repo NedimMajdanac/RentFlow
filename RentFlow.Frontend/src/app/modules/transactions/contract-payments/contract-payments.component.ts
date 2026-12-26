@@ -22,13 +22,14 @@ import { ResolveRefundDialogComponent } from '../../refunds/resolve/resolve-refu
 import { RecordRefundResult, RefundDecisionRequest, ResolveRefundResult } from '../../refunds/refund.models';
 import { refundedOnContract } from '../../refunds/shared/refund-math';
 import { nestedRefundLines, resolvedMessage, savedMessage } from '../../refunds/shared/refund-lines';
-import { TransactionItem } from '../transaction.models'; // add to the existing import from '../transaction.models'
+import { TransactionItem, ChangeCurrencyResult } from '../transaction.models'; 
+import { ChangeCurrencyDialogComponent } from '../change-currency/change-currency-dialog.component';
 
 
 @Component({
   selector: 'app-contract-payments',
   standalone: true,
-  imports: [TransactionCardComponent, RecordPaymentDialogComponent, ResolveTransactionDialogComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent],
+  imports: [TransactionCardComponent, RecordPaymentDialogComponent, ResolveTransactionDialogComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent, ChangeCurrencyDialogComponent],
   templateUrl: './contract-payments.component.html',
   styleUrl: './contract-payments.component.css',
 })
@@ -75,7 +76,14 @@ readonly refundedTotal = computed(() => refundedOnContract(this.data()?.transact
 
 readonly refundsAwaitingMe = computed(
   () => this.data()?.transactions.reduce((n, t) => n + t.refunds.filter((r) => r.canResolve).length, 0) ?? 0,
-);
+  );
+  readonly changeTarget = signal<TransactionItem | null>(null);
+
+  onCurrencyChanged(res: ChangeCurrencyResult): void {
+    this.changeTarget.set(null);
+    this.reload(); 
+    this.showToast(`Valuta uplate je promijenjena: ${formatMoney(res.paidAmount, res.currencyCode)}.`);
+  }
 
 refundLines(d: RefundDecisionRequest): string[] {
   return nestedRefundLines(d);

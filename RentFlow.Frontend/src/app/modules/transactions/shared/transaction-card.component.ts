@@ -7,6 +7,8 @@ import { REFUND_STATE_LABELS, REFUND_STATUS_LABELS } from '../../refunds/shared/
 import { refundState, refundedAmount } from '../../refunds/shared/refund-math';
 import { RefundStatus, ResolveRequest, TransactionItem, TransactionRefund } from '../transaction.models';
 import { METHOD_LABELS, PURPOSE_LABELS, STATUS_LABELS } from './transaction-labels';
+import { changeLine } from '../shared/currency-change';
+import { CurrencyChange } from '../transaction.models'; 
 
 @Component({
   selector: 'app-transaction-card',
@@ -19,6 +21,16 @@ import { METHOD_LABELS, PURPOSE_LABELS, STATUS_LABELS } from './transaction-labe
           <strong class="tx__title">{{ purposeLabel() }}</strong>
           @if (item().installmentDueDate; as due) { <span class="tx__sub">rata {{ date(due) }}</span> }
           <span [class]="'chip chip--' + item().status">{{ statusLabel() }}</span>
+          @if (item().currencyChanges.length) {
+            <ul class="changes" aria-label="Historija promjena valute">
+              @for (c of item().currencyChanges; track c.id) {
+                <li>
+                  <b>Valuta promijenjena:</b> {{ changeText(c) }}
+                  <small>· {{ c.changedByName }}, {{ stamp(c.changedAtUtc) }}@if (c.note) { · {{ c.note }} }</small>
+                </li>
+              }
+            </ul>
+          }
           @if (state() !== 'none') { <span [class]="'chip chip--r-' + state()">{{ stateLabel() }}</span> }
         </div>
 
@@ -72,20 +84,14 @@ import { METHOD_LABELS, PURPOSE_LABELS, STATUS_LABELS } from './transaction-labe
       </div>
 
       <div class="tx__side">
-        <strong class="amount" [class.amount--failed]="item().status === 'Failed'">
-          {{ money(item().originalAmount, item().originalCurrencyCode) }}
-        </strong>
-
-        @if (converted()) {
-          <small>Plaćeno: {{ money(item().paidAmount, item().paidCurrencyCode) }}</small>
-          <small>1 {{ item().originalCurrencyCode }} = {{ rate() }} {{ item().paidCurrencyCode }}</small>
-        }
-
-        @if (item().canResolve || item().canRefund) {
+        @if (item().canResolve || item().canRefund || item().canChangeCurrency) {
           <div class="actions">
             @if (item().canResolve) {
               <button type="button" class="btn btn--sm" (click)="resolve.emit({ item: item(), action: 'confirm' })">Potvrdi uplatu</button>
               <button type="button" class="btn btn--sm btn--danger-light" (click)="resolve.emit({ item: item(), action: 'fail' })">Odbij</button>
+            }
+            @if (item().canChangeCurrency) {
+              <button type="button" class="btn btn--sm btn--light" (click)="changeCurrency.emit(item())">Promijeni valutu</button>
             }
             @if (item().canRefund) {
               <button type="button" class="btn btn--sm btn--light" (click)="refund.emit(item())">Vrati novac</button>
@@ -149,6 +155,9 @@ import { METHOD_LABELS, PURPOSE_LABELS, STATUS_LABELS } from './transaction-labe
       .refund { flex-direction: column; }
       .refund__actions { justify-content: flex-start; }
     }
+    .changes { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+    .changes li { padding: 8px 12px; border-radius: 10px; background: #eef3fe; color: #1b47b0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .changes small { color: #5d6b8a; font-size: 12px; }
   `,
 })
 export class TransactionCardComponent {
@@ -180,6 +189,16 @@ export class TransactionCardComponent {
   readonly contractLink = computed(() =>
     this.item().contractType === 'Sale' ? ['/contracts/sales', this.item().contractId] : ['/contracts', this.item().contractId],
   );
+  
+  readonly changeCurrency = output<TransactionItem>();
+
+  changeText(c: CurrencyChange): string {
+    return changeLine(c, this.item().originalCurrencyCode);
+  }
+
+  stamp(value: string): string {
+    return formatTimestamp(value);
+  }
 
   decide(refund: TransactionRefund, action: 'confirm' | 'fail'): void {
     this.resolveRefund.emit({ item: this.item(), refund, action });

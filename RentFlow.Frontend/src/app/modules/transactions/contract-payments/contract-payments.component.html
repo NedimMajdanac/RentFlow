@@ -121,6 +121,7 @@
         @for (t of d.transactions; track t.id) {
           <app-transaction-card [item]="t"
                       (resolve)="resolveTarget.set($event)"
+                      (changeCurrency)="changeTarget.set($event)"
                       (refund)="refundTarget.set($event)"
                       (resolveRefund)="refundDecision.set($event)" />
         }
@@ -168,4 +169,11 @@
                              (done)="onRefundResolved($event)"
                              (stale)="reload()"
                              (closed)="refundDecision.set(null)" />
+}
+
+@if (changeTarget(); as p) {
+  <app-change-currency-dialog [payment]="p"
+                              (changed)="onCurrencyChanged($event)"
+                              (stale)="reload()"
+                              (closed)="changeTarget.set(null)" />
 }
