@@ -30,6 +30,9 @@ namespace RentFlow.Application.Modules.Transactions.Commands.ResolveTransaction
 
             if (cmd.Action == TransactionAction.Confirm)
             {
+                if (!PaymentReview.Matches(cmd.ExpectedPaidAmount, cmd.ExpectedPaidCurrencyId, transaction.PaidAmount, transaction.PaidCurrencyId))
+                    throw Problems.Conflict("Iznos ili valuta uplate je u međuvremenu promijenjen. Pregledajte uplatu ponovo prije potvrde.");
+
                 var denied = TransactionRules.CanRecord(transaction.Purpose, contract.ContractType, contract.Status);
                 if (denied is not null) throw Problems.Invalid("status", denied + " Uplatu možete odbiti.");
 

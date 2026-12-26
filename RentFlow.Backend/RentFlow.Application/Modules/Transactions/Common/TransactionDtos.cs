@@ -60,6 +60,15 @@ public sealed class TransactionItemDto
 
     /// <summary>The current user can record a refund for this payment.</summary>
     public required bool CanRefund { get; init; }
+
+    /// <summary>Id of the currency the payment is paid in (the confirmation sends it back as "what I reviewed").</summary>
+    public required int PaidCurrencyId { get; init; }
+
+    /// <summary>The currency can still be changed: the payment is pending and the current user is a party of the contract (or an admin).</summary>
+    public required bool CanChangeCurrency { get; init; }
+
+    /// <summary>Every change of the currency, oldest first. Empty when the currency was never changed.</summary>
+    public required List<CurrencyChangeDto> CurrencyChanges { get; init; }
 }
 
 public sealed class InstallmentDto
@@ -89,4 +98,18 @@ public sealed class CurrencyTotalDto
 {
     public required string CurrencyCode { get; init; }
     public required decimal Amount { get; init; }
+}
+
+public sealed class CurrencyChangeDto
+{
+    public required int Id { get; init; }
+    public required DateTime ChangedAtUtc { get; init; }
+    public required string ChangedByName { get; init; }
+    public required string PreviousCurrencyCode { get; init; }
+    public required decimal PreviousPaidAmount { get; init; }
+    public required decimal PreviousAppliedRate { get; init; }
+    public required string NewCurrencyCode { get; init; }
+    public required decimal NewPaidAmount { get; init; }
+    public required decimal NewAppliedRate { get; init; }
+    public required string? Note { get; init; }
 }

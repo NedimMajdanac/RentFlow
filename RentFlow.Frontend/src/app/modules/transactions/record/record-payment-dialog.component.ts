@@ -22,8 +22,9 @@ import {
   RecordTransactionResult,
   TransactionPurpose,
 } from '../transaction.models';
+import { reviewedPaidAmount } from '../shared/currency-change';
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])';
+const FOCUSABLE = 'a[href], button:not([disabled]), summary, input:not([disabled]), textarea:not([disabled]), select:not([disabled])';
 
 type FieldName = 'purpose' | 'installmentId' | 'amount' | 'paidCurrencyId' | 'date' | 'note';
 
@@ -129,18 +130,25 @@ const notBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
                 <small>Računanje preračuna...</small>
               } @else if (quoteError(); as e) {
                 <small class="error">{{ e }}</small>
-              } @else if (quote(); as q) {
-                <strong>Plaća se: {{ formatMoney(q.paidAmount, q.paidCurrencyCode) }}</strong>
-                <small>
-                  Kurs: 1 {{ q.originalCurrencyCode }} = {{ rate(q.appliedRate) }} {{ q.paidCurrencyCode }}
-                  @if (q.rateValidFromUtc) { (važi od {{ stamp(q.rateValidFromUtc) }}) }.
-                  Kurs važeći na dan uplate se čuva uz uplatu.
-                </small>
-              } @else {
+               } @else if (quote(); as q) {
+                  <strong>Plaća se: {{ formatMoney(q.paidAmount, q.paidCurrencyCode) }}</strong>
+                  <small>
+                    Kurs: 1 {{ q.originalCurrencyCode }} = {{ rate(q.appliedRate) }} {{ q.paidCurrencyCode }}
+                    @if (q.rateValidFromUtc) { (važi od {{ stamp(q.rateValidFromUtc) }}) }.
+                    Kurs važeći na dan uplate se čuva uz uplatu.
+                  </small>
+                  <details class="how">
+                    <summary>Kako je izračunato</summary>
+                    <ol class="steps">
+                      @for (s of q.steps; track $index) { <li>{{ s }}</li> }
+                    </ol>
+                  </details>
+                } @else {
                 <small>Unesite iznos da vidite preračun.</small>
               }
             </div>
-          }
+}
+          
 
           <!-- date and method -->
           <div class="grid2">
@@ -186,7 +194,18 @@ const notBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
             <div class="counter">{{ form.controls.note.value.length }} / 500</div>
             @if (fieldError('note'); as e) { <small class="error" role="alert">{{ e }}</small> }
           </div>
-
+          @if (finalAmount(); as f) {
+            <div class="review" aria-live="polite">
+              <span class="review__label">Konačni iznos uplate</span>
+              <strong>{{ f }}</strong>
+              @if (needsConversion() && quote(); as q) {
+                <small>Iznos ugovora {{ formatMoney(q.originalAmount, q.originalCurrencyCode) }}, preračunato kursom važećim na dan uplate.</small>
+              } @else {
+                <small>Bez preračuna: plaća se u valuti ugovora ({{ payments().currencyCode }}).</small>
+              }
+              <small>Pregledajte iznos prije slanja. Ako se kurs promijeni dok šaljete, uplata se ne snima dok je ne pregledate ponovo.</small>
+            </div>
+          }
           <div class="actions">
             <button type="button" class="btn btn--light" (click)="close()" [disabled]="submitting()">Odustani</button>
             <button type="submit" class="btn" [disabled]="submitDisabled()">{{ submitting() ? 'Čuvanje...' : submitLabel() }}</button>
@@ -238,6 +257,14 @@ const notBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
     .btn--light { border: 1px solid #e3e8f3; background: #fff; color: #14213d; }
     .btn--light:hover:not(:disabled) { background: #f4f7fd; }
     @media (max-width: 560px) { .overlay { padding: 12px; } .dialog { padding: 20px; } .grid2 { grid-template-columns: 1fr; gap: 0; } .actions { flex-direction: column-reverse; } .btn { width: 100%; } }
+    .review { display: flex; flex-direction: column; gap: 3px; margin: 0 0 4px; padding: 12px 14px; border: 1px solid #2158d8; border-radius: 10px; background: #f4f7fd; }
+.review__label { color: #5d6b8a; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.review strong { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.review small { color: #5d6b8a; font-size: 13px; line-height: 1.5; }
+.how { margin-top: 6px; }
+.how summary { cursor: pointer; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid #e3e8f3; font-size: 13px; font-weight: 600; }
+.how summary:focus-visible { outline: 3px solid rgba(33, 88, 216, .4); outline-offset: 2px; }
+.steps { margin: 8px 0 0; padding-left: 20px; font-size: 13px; line-height: 1.6; color: #14213d; }
   `,
 })
 export class RecordPaymentDialogComponent implements OnInit {
@@ -267,6 +294,10 @@ export class RecordPaymentDialogComponent implements OnInit {
   readonly installmentSig = signal<number | null>(null);
   readonly paidCurrencySig = signal<number | null>(null);
 
+readonly amountSig = signal<number | null>(null);
+
+private readonly requote$ = new Subject<void>();
+
   readonly isReceiver = computed(() => this.payments().isReceiver);
   readonly purposeOptions = computed(() =>
     availablePurposes(this.payments(), this.deposit()).map((value) => ({ value, label: PURPOSE_LABELS[value] })),
@@ -285,6 +316,14 @@ export class RecordPaymentDialogComponent implements OnInit {
   readonly limit = computed(() =>
     remainingFor(this.purposeSig(), this.payments(), this.installmentSig(), this.deposit()),
   );
+  readonly finalAmount = computed(() => {
+    if (this.needsConversion()) {
+      const q = this.quote();
+      return q ? formatMoney(q.paidAmount, q.paidCurrencyCode) : null;
+    }
+    const n = this.amountSig();
+    return n !== null ? formatMoney(n, this.payments().currencyCode) : null;
+  });
 
   readonly quote = signal<PaymentQuote | null>(null);
   readonly quoteBusy = signal(false);
@@ -329,7 +368,9 @@ export class RecordPaymentDialogComponent implements OnInit {
     });
     c.paidCurrencyId.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => this.paidCurrencySig.set(id));
 
-    merge(c.amount.valueChanges, c.paidCurrencyId.valueChanges, c.date.valueChanges)
+    c.amount.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.amountSig.set(this.validAmount()));
+
+    merge(c.amount.valueChanges, c.paidCurrencyId.valueChanges, c.date.valueChanges, this.requote$)
       .pipe(
         tap(() => {
           this.quote.set(null);
@@ -505,48 +546,52 @@ export class RecordPaymentDialogComponent implements OnInit {
   }
 
   submitLabel(): string {
-    return this.isReceiver() && this.form.controls.status.value === 'Completed' ? 'Evidentiraj uplatu' : 'Prijavi uplatu';
-  }
+  const base = this.isReceiver() && this.form.controls.status.value === 'Completed' ? 'Evidentiraj uplatu' : 'Prijavi uplatu';
+  const final = this.finalAmount();
+  return final ? `${base} · ${final}` : base;
+}
 
   submit(): void {
-    if (this.submitting()) return;
-    this.error.set(null);
+  if (this.submitting()) return;
+  this.error.set(null);
 
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      this.focusFirstInvalid();
-      return;
-    }
-    if (this.needsConversion() && !this.quote()) return; 
-
-    const v = this.form.getRawValue();
-    const purpose = v.purpose as TransactionPurpose;
-
-    this.submitting.set(true);
-    this.api
-      .record({
-        contractId: this.payments().contractId,
-        purpose,
-        installmentId: purpose === 'Rent' ? v.installmentId : null,
-        amount: parseDecimal(v.amount) as number,
-        paidCurrencyId: v.paidCurrencyId,
-        paymentDate: v.date,
-        method: v.method,
-        status: this.isReceiver() ? v.status : null, 
-        note: v.note.trim() || null,
-        idempotencyKey: this.idempotencyKey,
-      })
-      .subscribe({
-        next: (res) => {
-          this.submitting.set(false);
-          this.saved.emit(res);
-        },
-        error: (err: HttpErrorResponse) => {
-          this.submitting.set(false);
-          this.handleError(err);
-        },
-      });
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    this.focusFirstInvalid();
+    return;
   }
+  if (this.needsConversion() && !this.quote()) return; 
+
+  const v = this.form.getRawValue();
+  const purpose = v.purpose as TransactionPurpose;
+  const amount = parseDecimal(v.amount) as number;
+
+  this.submitting.set(true);
+  this.api
+    .record({
+      contractId: this.payments().contractId,
+      purpose,
+      installmentId: purpose === 'Rent' ? v.installmentId : null,
+      amount,
+      paidCurrencyId: v.paidCurrencyId,
+      paymentDate: v.date,
+      method: v.method,
+      status: this.isReceiver() ? v.status : null,
+      note: v.note.trim() || null,
+      idempotencyKey: this.idempotencyKey,
+      expectedPaidAmount: reviewedPaidAmount(!this.needsConversion(), amount, this.quote()),
+    })
+    .subscribe({
+      next: (res) => {
+        this.submitting.set(false);
+        this.saved.emit(res);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.submitting.set(false);
+        this.handleError(err);
+      },
+    });
+}
 
   private handleError(err: HttpErrorResponse): void {
     const rest: string[] = [];
@@ -567,6 +612,7 @@ export class RecordPaymentDialogComponent implements OnInit {
     else if (!matched) this.error.set(this.messageFor(err));
 
     if (err.status === 404 || err.status === 409) this.stale.emit();
+    if (err.status === 409) this.requote$.next();
     this.focusFirstInvalid();
   }
 
@@ -601,5 +647,10 @@ export class RecordPaymentDialogComponent implements OnInit {
   installmentLabel(i: Installment): string {
     const late = i.isOverdue ? ' · dospjelo' : '';
     return `${formatDateOnly(i.dueDate)} · preostalo ${this.money(i.remaining)} od ${this.money(i.amount)}${late}`;
+  }
+  private validAmount(): number | null {
+    const control = this.form.controls.amount;
+    const n = parseDecimal(control.value);
+    return control.valid && n !== null && !Number.isNaN(n) && n > 0 ? n : null;
   }
 }

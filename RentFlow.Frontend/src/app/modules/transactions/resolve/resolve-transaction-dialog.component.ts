@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject, input, output, signal, computed } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { formatDateOnly } from '../../../core/utils/date-utils';
-import { formatMoney } from '../../../core/utils/money';
+import { formatMoney, formatRate } from '../../../core/utils/money';
 import { TransactionService } from '../services/transaction.service';
 import { PURPOSE_LABELS } from '../shared/transaction-labels';
 import { ResolveResult, TransactionItem } from '../transaction.models';
@@ -24,13 +24,16 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
 
         <p class="summary">
           <strong>{{ purpose() }}: {{ money() }}</strong>
+          @if (converted()) {
+             <span>Plaća se u {{ item().paidCurrencyCode }}: <b>{{ paid() }}</b> · 1 {{ item().originalCurrencyCode }} = {{ rate() }} {{ item().paidCurrencyCode }}</span>
+          }
           <span>{{ item().propertyTitle }} · {{ item().documentNumber }}</span>
           <span>Platilac: {{ item().payerName }} · datum uplate {{ date() }}</span>
         </p>
 
         <p id="rs-text" class="text">
           {{ action() === 'confirm'
-            ? 'Potvrdom se bilježi da je novac primljen. Uplata se poslije toga ne može mijenjati: ispravke idu preko povrata.'
+            ? 'Potvrdom se bilježi da je novac primljen, u iznosu i valuti prikazanim iznad. Ako ih je druga strana u međuvremenu promijenila, potvrda se odbija i možete ih ponovo pregledati. Uplata se poslije potvrde ne mijenja: ispravke idu preko povrata.'
             : 'Odbijena uplata ostaje u historiji, ali se ne računa kao plaćena. Platilac vidi vašu napomenu.' }}
         </p>
 
@@ -46,10 +49,12 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
         </div>
 
         <div class="actions">
-          <button type="button" id="rs-cancel" class="btn btn--light" (click)="close()" [disabled]="submitting()">Odustani</button>
-          <button type="button" class="btn" [class.btn--danger]="action() === 'fail'" (click)="submit()" [disabled]="submitting()">
-            {{ submitting() ? 'Obrada...' : action() === 'confirm' ? 'Potvrdi uplatu' : 'Odbij uplatu' }}
-          </button>
+          <button type="button" class="btn btn--light" (click)="close()" [disabled]="submitting()">{{ outdated() ? 'Zatvori' : 'Odustani' }}</button>
+          @if (!outdated()) {
+            <button type="button" class="btn" [class.btn--danger]="action() === 'fail'" (click)="submit()" [disabled]="submitting()">
+              {{ submitting() ? 'Obrada...' : action() === 'confirm' ? 'Potvrdi uplatu' : 'Odbij uplatu' }}
+            </button>
+          }
         </div>
       </div>
     </div>
@@ -101,6 +106,10 @@ export class ResolveTransactionDialogComponent {
   readonly error = signal<string | null>(null);
   readonly note = new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] });
 
+  readonly outdated = signal(false);
+
+  readonly converted = computed(() => this.item().paidCurrencyCode !== this.item().originalCurrencyCode);
+
   constructor() {
     const opener = this.document.activeElement as HTMLElement | null;
     this.document.body.style.overflow = 'hidden';
@@ -114,6 +123,14 @@ export class ResolveTransactionDialogComponent {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.close();
+  }
+
+  paid(): string {
+  return formatMoney(this.item().paidAmount, this.item().paidCurrencyCode);
+  }
+
+  rate(): string {
+    return formatRate(this.item().appliedRate);
   }
 
   close(): void {
@@ -160,8 +177,13 @@ export class ResolveTransactionDialogComponent {
     }
 
     const note = this.note.value.trim() || null;
-    const call$ = this.action() === 'confirm' ? this.api.confirm(this.item().id, note) : this.api.fail(this.item().id, note);
-
+    const item = this.item();
+    
+    const call$ =
+      this.action() === 'confirm'
+      ? this.api.confirm(item.id, note, { paidAmount: item.paidAmount, paidCurrencyId: item.paidCurrencyId })
+      : this.api.fail(item.id, note);
+    
     this.submitting.set(true);
     call$.subscribe({
       next: (res) => {
@@ -171,6 +193,7 @@ export class ResolveTransactionDialogComponent {
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
         this.error.set(this.messageFor(err));
+        if (err.status === 409) this.outdated.set(true);
 
         if (err.status === 400 || err.status === 404 || err.status === 409) this.stale.emit();
       },

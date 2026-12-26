@@ -70,4 +70,5 @@ public class TransactionEntity : BaseEntity
 
     /// <summary>Version of the rounding rules that produced PaidAmount (see CurrencyRules.RuleVersion).</summary>
     public int RoundingRuleVersion { get; set; } = 1;
+    public ICollection<TransactionCurrencyChangeEntity> CurrencyChanges { get; set; } = [];
 }

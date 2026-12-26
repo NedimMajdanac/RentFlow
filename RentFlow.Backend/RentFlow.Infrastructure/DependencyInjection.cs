@@ -9,6 +9,7 @@ using RentFlow.Infrastructure.Common;
 using RentFlow.Infrastructure.Database;
 using RentFlow.Infrastructure.Database.Seeders;
 using RentFlow.Infrastructure.Pdf;
+using RentFlow.Infrastructure.Persistence;
 using RentFlow.Shared.Constants;
 using RentFlow.Shared.Options;
 
@@ -39,6 +40,7 @@ public static class DependencyInjection
 
             var cs = sp.GetRequiredService<IOptions<ConnectionStringsOptions>>().Value.Main;
             options.UseSqlServer(cs);
+            options.AddInterceptors(sp.GetRequiredService<TransactionConversionGuardInterceptor>());
         });
 
         // IAppDbContext mapping
@@ -70,6 +72,9 @@ public static class DependencyInjection
         services.AddSingleton<IValidateOptions<CurrencyOptions>, CurrencyOptionsValidator>();
         
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();
+
+        services.AddSingleton<TransactionConversionGuardInterceptor>();
+        
 
         return services;
     }
