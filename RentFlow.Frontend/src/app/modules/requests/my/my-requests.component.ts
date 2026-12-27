@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
 import { Subject, catchError, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { mediaUrl } from '../../../core/utils/media-url';
@@ -16,7 +15,6 @@ import {
   RequestStatus,
 } from '../request.models';
 import { RequestService } from '../services/request.service';
-import { RequestsSwitchComponent } from '../shared/requests-switch.component';
 
 const PAGE_SIZE = 10;
 const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
@@ -25,8 +23,7 @@ const KIND_LABELS: Record<ListingKind, string> = { Rent: 'Iznajmljivanje', Sale:
 
 @Component({
   selector: 'app-my-requests',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, RequestsSwitchComponent],
+  standalone: false,
   templateUrl: './my-requests.component.html',
   styleUrl: './my-requests.component.css',
 })

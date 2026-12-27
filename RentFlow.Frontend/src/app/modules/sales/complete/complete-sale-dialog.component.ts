@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject, input, output, signal } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { todayIso } from '../../../core/utils/date-utils';
 import { CompleteSaleResult } from '../sale.models';
@@ -14,8 +14,7 @@ const notInFuture = (today: string): ValidatorFn => (c: AbstractControl): Valida
 
 @Component({
   selector: 'app-complete-sale-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  standalone: false,
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="cs-title" aria-describedby="cs-warn"

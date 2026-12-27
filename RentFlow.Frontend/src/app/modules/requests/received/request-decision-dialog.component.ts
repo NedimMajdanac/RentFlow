@@ -1,12 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormControl, Validators } from '@angular/forms';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { daysBetween, formatDateOnly, formatTimestamp, parseUtc } from '../../../core/utils/date-utils';
 import { mediaUrl } from '../../../core/utils/media-url';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { PROPERTY_TYPE_OPTIONS } from '../../properties/property.models';
 import {
   RECEIVED_STATUS_HINTS,
@@ -17,9 +15,7 @@ import {
 } from '../request.models';
 import { RequestService } from '../services/request.service';
 import { Router } from '@angular/router';
-import { ContractTermsDialogComponent } from '../../contracts/terms/contract-terms-dialog.component';
 import { TermsInitial } from '../../contracts/contract.models';
-import { SalePriceDialogComponent } from '../../sales/price/sale-price-dialog.component';
 import { SaleInitial } from '../../sales/sale.models';
 
 
@@ -31,8 +27,7 @@ type Intent = 'accept' | 'reject';
 
 @Component({
   selector: 'app-request-decision-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, ContractTermsDialogComponent, SalePriceDialogComponent],
+  standalone: false,
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dec-title"

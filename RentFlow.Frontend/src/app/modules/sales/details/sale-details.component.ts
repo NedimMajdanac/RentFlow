@@ -1,21 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { formatDateOnly, formatTimestamp, parseUtc } from '../../../core/utils/date-utils';
 import { mediaUrl } from '../../../core/utils/media-url';
 import { formatMoney } from '../../../core/utils/money';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { ContractStatus } from '../../contracts/contract.models';
 import { PROPERTY_TYPE_OPTIONS } from '../../properties/property.models';
 import { RequestParty } from '../../requests/request.models';
-import { CompleteSaleDialogComponent } from '../complete/complete-sale-dialog.component';
-import { SalePriceDialogComponent } from '../price/sale-price-dialog.component';
 import { SALE_STATUS_LABELS, SaleDetails, SaleInitial } from '../sale.models';
 import { SaleService } from '../services/sale.service';
-import { ContractDocumentCardComponent } from '../../contracts/document/contract-document-card.component';
 import { viewChild } from '@angular/core'; // add to the existing '@angular/core' import
 import { ContractPaymentsComponent } from '../../transactions/contract-payments/contract-payments.component';
 import { ContractPayments } from '../../transactions/transaction.models';
@@ -34,8 +30,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 
 @Component({
   selector: 'app-sale-details',
-  standalone: true,
-  imports: [RouterLink, IconComponent, SalePriceDialogComponent, CompleteSaleDialogComponent, ContractDocumentCardComponent, ContractPaymentsComponent],
+  standalone: false,
   templateUrl: './sale-details.component.html',
   styleUrl: '../../contracts/details/contract-details.component.css',
 })

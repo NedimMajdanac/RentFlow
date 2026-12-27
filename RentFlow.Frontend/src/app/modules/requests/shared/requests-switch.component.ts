@@ -1,10 +1,8 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-requests-switch',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <nav class="seg" aria-label="Vrsta zahtjeva">
       <a routerLink="/requests" [class.seg--on]="active() === 'sent'" [attr.aria-current]="active() === 'sent' ? 'page' : null">Poslani</a>

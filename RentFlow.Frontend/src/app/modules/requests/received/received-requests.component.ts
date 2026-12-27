@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { Subject, catchError, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { daysBetween, formatDateOnly, formatTimestamp } from '../../../core/utils/date-utils';
@@ -15,7 +14,6 @@ import {
   RequestSummary,
 } from '../request.models';
 import { RequestService } from '../services/request.service';
-import { RequestDecisionDialogComponent } from './request-decision-dialog.component';
 
 const PAGE_SIZE = 8;
 const KIND_LABELS: Record<ListingKind, string> = { Rent: 'Iznajmljivanje', Sale: 'Prodaja' };
@@ -28,8 +26,7 @@ interface Pill {
 
 @Component({
   selector: 'app-received-requests',
-  standalone: true,
-  imports: [RouterLink, RequestDecisionDialogComponent],
+  standalone: false,
   templateUrl: './received-requests.component.html',
   styleUrl: './received-requests.component.css',
 })
