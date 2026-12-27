@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-wizard-step',
-  standalone: true,
+  standalone: false,
   template: `
     <header class="head">
       <h2>{{ title() }}</h2>

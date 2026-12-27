@@ -5,14 +5,12 @@ import { extractFieldErrors } from '../../../core/http/api-error';
 import { normalizeBlobError } from '../../../core/http/blob-errors';
 import { FileDownloadService } from '../../../core/services/file-download.service';
 import { fileNameFromDisposition } from '../../../core/utils/download';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { ContractStatus } from '../contract.models';
 import { ContractPdfService, DocumentKind } from '../services/contract-pdf.service';
 
 @Component({
   selector: 'app-contract-document-card',
-  standalone: true,
-  imports: [IconComponent],
+  standalone: false,
   template: `
     <section class="card" aria-labelledby="doc-title">
       <h2 id="doc-title">Dokument</h2>

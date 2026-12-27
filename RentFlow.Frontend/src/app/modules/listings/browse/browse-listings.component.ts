@@ -1,15 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-} from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Amenity, AmenityService } from '../../../core/services/amenity.service';
@@ -63,8 +55,7 @@ const rangeValidator: ValidatorFn = (g: AbstractControl): ValidationErrors | nul
 
 @Component({
   selector: 'app-browse-listings',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  standalone: false,
   templateUrl: './browse-listings.component.html',
   styleUrl: './browse-listings.component.css',
 })

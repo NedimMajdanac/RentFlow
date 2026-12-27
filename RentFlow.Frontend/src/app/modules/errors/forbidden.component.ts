@@ -1,10 +1,8 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-forbidden',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <div class="box">
       <span class="code">403</span>

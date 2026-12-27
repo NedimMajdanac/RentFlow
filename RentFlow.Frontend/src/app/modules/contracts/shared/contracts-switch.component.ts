@@ -1,10 +1,8 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-contracts-switch',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <nav class="seg" aria-label="Vrsta ugovora">
       <a routerLink="/contracts" [class.seg--on]="active() === 'rent'" [attr.aria-current]="active() === 'rent' ? 'page' : null">Najam</a>

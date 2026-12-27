@@ -4,7 +4,6 @@ import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, compu
 import { firstValueFrom } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { mediaUrl } from '../../../core/utils/media-url';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { PropertyImage } from '../property.models';
 import { PropertyService } from '../property.service';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, PHOTO_TYPES, looksLikeImage } from '../wizard/shared/photo-rules';
@@ -15,8 +14,7 @@ const normalize = (order: PropertyImage[]): PropertyImage[] =>
 
 @Component({
   selector: 'app-property-photos-dialog',
-  standalone: true,
-  imports: [IconComponent],
+  standalone: false,
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ph-title" (click)="$event.stopPropagation()">

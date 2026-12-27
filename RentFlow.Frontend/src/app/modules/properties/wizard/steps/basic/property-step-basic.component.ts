@@ -1,11 +1,10 @@
 import { Component, ElementRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PROPERTY_TYPE_OPTIONS, PropertyType } from '../../../property.models';
 import { PropertyDraftService } from '../../property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from '../../property-wizard.config';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 type FieldName = 'propertyType' | 'address' | 'description';
 
@@ -15,8 +14,7 @@ function notBlank(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-property-step-basic',
-  standalone: true,
-  imports: [ReactiveFormsModule, WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-basic.component.html',
   styleUrl: './property-step-basic.component.css',
 })

@@ -1,12 +1,8 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { ContractsSwitchComponent } from '../shared/contracts-switch.component';
-import { ContractsListComponent } from './contracts-list.component';
 
 @Component({
   selector: 'app-contracts-page',
-  standalone: true,
-  imports: [RouterLink, ContractsSwitchComponent, ContractsListComponent],
+  standalone: false,
   template: `
     <div class="page">
       <header class="head">

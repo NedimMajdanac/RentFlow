@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
 import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { City, CityService } from '../../../core/services/city.service';
@@ -31,8 +30,7 @@ type ViewMode = 'list' | 'cards';
 
 @Component({
   selector: 'app-my-properties',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  standalone: false,
   templateUrl: './my-properties.component.html',
   styleUrl: './my-properties.component.css',
 })

@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, merge, of, switchMap, tap } from 'rxjs';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { PropertyStats } from '../property-edit.models';
 import { PropertyService } from '../property.service';
 
@@ -9,8 +8,7 @@ const CURRENCY_LABELS: Record<string, string> = { BAM: 'KM', EUR: 'EUR' };
 
 @Component({
   selector: 'app-property-stats',
-  standalone: true,
-  imports: [IconComponent],
+  standalone: false,
   template: `
     <section class="stats" [attr.aria-busy]="loading()">
       <div class="toolbar">

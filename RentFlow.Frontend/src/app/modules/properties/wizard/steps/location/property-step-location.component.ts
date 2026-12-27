@@ -1,14 +1,6 @@
 import { Component, DestroyRef, ElementRef, ViewChild, afterNextRender, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
 import { Subject, debounceTime } from 'rxjs';
@@ -16,7 +8,6 @@ import { City, CityService } from '../../../../../core/services/city.service';
 import { GeocodingService } from '../../../../../core/services/geocoding.service';
 import { PropertyDraftService } from '../../property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from '../../property-wizard.config';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 const BIH_CENTER: L.LatLngTuple = [43.9159, 17.6791];
 
@@ -67,8 +58,7 @@ function normalizeName(name: string): string {
 
 @Component({
   selector: 'app-property-step-location',
-  standalone: true,
-  imports: [ReactiveFormsModule, WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-location.component.html',
   styleUrls: ['../../shared/wizard-form.css', './property-step-location.component.css'],
 })

@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { Subject, catchError, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { daysBetween, formatDateOnly, plural } from '../../../core/utils/date-utils';
@@ -29,8 +28,7 @@ interface Pill {
 
 @Component({
   selector: 'app-contracts-list',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   templateUrl: './contracts-list.component.html',
   styleUrl: './contracts-list.component.css',
 })

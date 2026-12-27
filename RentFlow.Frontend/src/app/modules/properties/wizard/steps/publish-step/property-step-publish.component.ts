@@ -1,16 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { extractFieldErrors } from '../../../../../core/http/api-error';
 import { Currency, CurrencyService } from '../../../../../core/services/currency.service';
@@ -20,7 +12,6 @@ import { PropertyDraftService } from '../../property-draft.service';
 import { PropertyService } from '../../../property.service';
 import { buildPropertyRequest, missingForProperty } from '../../shared/draft-mappers';
 import { parseDecimal, toNumberOrNull } from '../../shared/parse-number';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 type Field = 'listingType' | 'title' | 'price' | 'currencyId' | 'deposit';
 type StepKey = 'property' | 'photos' | 'listing';
@@ -60,8 +51,7 @@ const textOf = (n: number | null) => (n === null ? '' : String(n));
 
 @Component({
   selector: 'app-property-step-publish',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-publish.component.html',
   styleUrls: ['../../shared/wizard-form.css', './property-step-publish.component.css'],
 })

@@ -1,6 +1,5 @@
 import { Component, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 interface Feature {
   number: string;
@@ -14,8 +13,7 @@ interface Feature {
 
 @Component({
   selector: 'app-landing',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.css',
 })

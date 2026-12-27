@@ -1,20 +1,11 @@
 import { Component, ElementRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PROPERTY_TYPE_OPTIONS, PropertyType } from '../../../property.models';
 import { PropertyDraftService } from '../../property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from '../../property-wizard.config';
 import { parseDecimal, toNumberOrNull } from '../../shared/parse-number';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 type Field = 'areaM2' | 'plotAreaM2' | 'rooms' | 'bathrooms' | 'floor' | 'totalFloors' | 'yearBuilt';
 type Rule = 'hidden' | 'optional' | 'required';
@@ -64,8 +55,7 @@ const textOf = (n: number | null) => (n === null ? '' : String(n));
 
 @Component({
   selector: 'app-property-step-features',
-  standalone: true,
-  imports: [ReactiveFormsModule, WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-features.component.html',
   styleUrls: ['../../shared/wizard-form.css', './property-step-features.component.css'],
 })

@@ -1,14 +1,7 @@
 import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  AbstractControl,
-  FormBuilder,
-  ReactiveFormsModule,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { ImageKind,MyProfile } from '../../core/models/profile.models';
 import { ProfileService } from '../../core/services/profile.service';
 import { extractFieldErrors } from '../../core/http/api-error';
@@ -33,8 +26,7 @@ function fullNameValidator(control: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  standalone: false,
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css',
 })

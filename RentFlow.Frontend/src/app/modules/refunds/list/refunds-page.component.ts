@@ -1,20 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { formatMoney } from '../../../core/utils/money';
-import { TransactionsSwitchComponent } from '../../transactions/shared/transactions-switch.component';
 import { CurrencyTotal } from '../../transactions/transaction.models';
-import { ResolveRefundDialogComponent } from '../resolve/resolve-refund-dialog.component';
-import { RefundDetailsDialogComponent } from '../details/refund-details-dialog.component';
 import { RefundItem, RefundListDecision, RefundRole, RefundStatus, RefundSummary, ResolveRefundResult } from '../refund.models';
 import { RefundService } from '../services/refund.service';
 import { REFUND_STATUS_OPTIONS } from '../shared/refund-labels';
 import { listRefundLines, resolvedMessage } from '../shared/refund-lines';
-import { RefundCardComponent } from '../shared/refund-card.component';
 
 const PAGE_SIZE = 10;
 
@@ -26,11 +21,7 @@ const rangeValidator: ValidatorFn = (group: AbstractControl): ValidationErrors |
 
 @Component({
   selector: 'app-refunds-page',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule, RouterLink, TransactionsSwitchComponent, RefundCardComponent,
-    ResolveRefundDialogComponent, RefundDetailsDialogComponent,
-  ],
+  standalone: false,
   templateUrl: './refunds-page.component.html',
   styleUrl: '../../transactions/list/transactions-page.component.css',
 })
