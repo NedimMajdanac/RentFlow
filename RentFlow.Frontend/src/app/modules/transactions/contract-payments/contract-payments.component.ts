@@ -4,11 +4,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, of, switchMap, tap } from 'rxjs';
 import { formatDateOnly, plural } from '../../../core/utils/date-utils';
 import { formatMoney } from '../../../core/utils/money';
-import { RecordPaymentDialogComponent } from '../record/record-payment-dialog.component';
-import { ResolveTransactionDialogComponent } from '../resolve/resolve-transaction-dialog.component';
 import { TransactionService } from '../services/transaction.service';
 import { availablePurposes } from '../shared/payment-limits';
-import { TransactionCardComponent } from '../shared/transaction-card.component';
 import { INSTALLMENT_LABELS } from '../shared/transaction-labels';
 import {
   ContractPayments,
@@ -17,19 +14,15 @@ import {
   ResolveRequest,
   ResolveResult,
 } from '../transaction.models';
-import { RecordRefundDialogComponent } from '../../refunds/record/record-refund-dialog.component';
-import { ResolveRefundDialogComponent } from '../../refunds/resolve/resolve-refund-dialog.component';
 import { RecordRefundResult, RefundDecisionRequest, ResolveRefundResult } from '../../refunds/refund.models';
 import { refundedOnContract } from '../../refunds/shared/refund-math';
 import { nestedRefundLines, resolvedMessage, savedMessage } from '../../refunds/shared/refund-lines';
 import { TransactionItem, ChangeCurrencyResult } from '../transaction.models'; 
-import { ChangeCurrencyDialogComponent } from '../change-currency/change-currency-dialog.component';
 
 
 @Component({
   selector: 'app-contract-payments',
-  standalone: true,
-  imports: [TransactionCardComponent, RecordPaymentDialogComponent, ResolveTransactionDialogComponent, RecordRefundDialogComponent, ResolveRefundDialogComponent, ChangeCurrencyDialogComponent],
+  standalone: false,
   templateUrl: './contract-payments.component.html',
   styleUrl: './contract-payments.component.css',
 })

@@ -1,10 +1,8 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-transactions-switch',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <nav class="seg" aria-label="Vrsta transakcija">
       <a routerLink="/transactions" [class.seg--on]="active() === 'payments'" [attr.aria-current]="active() === 'payments' ? 'page' : null">Uplate</a>
