@@ -1,7 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatDateOnly, formatTimestamp } from '../../../core/utils/date-utils';
 import { formatMoney, formatRate } from '../../../core/utils/money';
 import { PURPOSE_LABELS } from '../../transactions/shared/transaction-labels';
@@ -13,8 +12,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), summary, input:not([disabled
 
 @Component({
   selector: 'app-refund-details-dialog',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <div class="overlay" (click)="closed.emit()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rd-title"

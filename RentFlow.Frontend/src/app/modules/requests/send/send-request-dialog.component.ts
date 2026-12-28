@@ -2,8 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { daysBetween, formatTimestamp, todayIso } from '../../../core/utils/date-utils';
 import { ListingKind } from '../../properties/property.models';
@@ -37,8 +36,7 @@ const dayWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'dan' : 'dana')
 
 @Component({
   selector: 'app-send-request-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  standalone: false,
   template: `
     <div class="overlay" (click)="onOverlayClick()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="req-title"

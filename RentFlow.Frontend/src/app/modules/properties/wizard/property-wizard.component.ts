@@ -1,14 +1,13 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { PropertyDraftService } from './property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from './property-wizard.config';
 
 @Component({
   selector: 'app-property-wizard',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  standalone: false,
   templateUrl: './property-wizard.component.html',
   styleUrl: './property-wizard.component.css',
 })

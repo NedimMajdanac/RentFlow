@@ -7,7 +7,7 @@ export interface AmenityOption {
 
 @Component({
   selector: 'app-amenity-picker',
-  standalone: true,
+  standalone: false,
   template: `
     <div class="ms">
       <button type="button" class="ms__btn" #btn [id]="inputId()" aria-haspopup="true"

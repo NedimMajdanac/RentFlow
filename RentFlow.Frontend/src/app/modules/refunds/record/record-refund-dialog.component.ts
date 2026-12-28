@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { catchError, debounceTime, merge, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Currency, CurrencyService } from '../../../core/services/currency.service';
@@ -37,8 +37,7 @@ const notBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
 
 @Component({
   selector: 'app-record-refund-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  standalone: false,
   template: `
     <div class="overlay" (click)="onOverlayClick()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="rf-title"

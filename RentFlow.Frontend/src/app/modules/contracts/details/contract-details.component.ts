@@ -1,13 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { formatDateOnly, formatTimestamp, parseUtc, plural } from '../../../core/utils/date-utils';
 import { mediaUrl } from '../../../core/utils/media-url';
 import { formatMoney } from '../../../core/utils/money';
-import { IconComponent } from '../../../shared/ui/icon.component';
 import { PROPERTY_TYPE_OPTIONS } from '../../properties/property.models';
 import { RequestParty } from '../../requests/request.models';
 import {
@@ -18,8 +17,6 @@ import {
   TermsInitial,
 } from '../contract.models';
 import { ContractService } from '../services/contract.service';
-import { ContractTermsDialogComponent } from '../terms/contract-terms-dialog.component';
-import { ContractDocumentCardComponent } from '../document/contract-document-card.component';
 import { viewChild } from '@angular/core'; // add to the existing '@angular/core' import
 import { ContractPaymentsComponent } from '../../transactions/contract-payments/contract-payments.component';
 
@@ -38,8 +35,7 @@ const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
 
 @Component({
   selector: 'app-contract-details',
-  standalone: true,
-  imports: [RouterLink, IconComponent, ContractTermsDialogComponent, ContractDocumentCardComponent, ContractPaymentsComponent],
+  standalone: false,
   templateUrl: './contract-details.component.html',
   styleUrl: './contract-details.component.css',
 })

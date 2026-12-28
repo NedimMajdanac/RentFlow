@@ -1,5 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatDateOnly, formatTimestamp } from '../../../core/utils/date-utils';
 import { formatMoney, formatRate } from '../../../core/utils/money';
 import { RefundDecisionRequest } from '../../refunds/refund.models';
@@ -12,8 +11,7 @@ import { CurrencyChange } from '../transaction.models';
 
 @Component({
   selector: 'app-transaction-card',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <article class="tx" [class.tx--pending]="item().status === 'Pending'">
       <div class="tx__main">

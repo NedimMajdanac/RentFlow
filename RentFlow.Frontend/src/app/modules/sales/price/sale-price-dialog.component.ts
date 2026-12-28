@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, OnInit, afterNextRender, inject, input, output, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { map } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Currency, CurrencyService } from '../../../core/services/currency.service';
@@ -18,8 +18,7 @@ type Field = 'price' | 'currencyId';
 
 @Component({
   selector: 'app-sale-price-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  standalone: false,
   template: `
     <div class="overlay" (click)="onOverlayClick()">
       <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sp-title"

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-admin-dashboard',
-  standalone: true,
+  standalone: false,
   template: `
     <div class="page">
       <header>

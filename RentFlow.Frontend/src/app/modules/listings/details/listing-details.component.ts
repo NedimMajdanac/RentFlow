@@ -2,11 +2,11 @@ import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import * as L from 'leaflet';
 import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 import { mediaUrl } from '../../../core/utils/media-url';
-import { IconComponent, amenityIconName } from '../../../shared/ui/icon.component';
+import { amenityIconName } from '../../../shared/ui/icon.component';
 import {
   CONDITION_OPTIONS,
   FURNISHED_OPTIONS,
@@ -18,7 +18,6 @@ import {
 } from '../../properties/property.models';
 import { ListingDetails, ListingStatus } from '../listing.models';
 import { ListingService } from '../services/listing.service';
-import { SendRequestDialogComponent } from '../../requests/send/send-request-dialog.component';
 import { CreateRequestResult } from '../../requests/request.models';
 
 const FALLBACK_GRADIENT = 'linear-gradient(135deg, #b9cdf3, #5b7fc7)';
@@ -44,8 +43,7 @@ interface Row { label: string; value: string; }
 
 @Component({
   selector: 'app-listing-details',
-  standalone: true,
-  imports: [RouterLink, IconComponent, SendRequestDialogComponent],
+  standalone: false,
   templateUrl: './listing-details.component.html',
   styleUrl: './listing-details.component.css',
 })

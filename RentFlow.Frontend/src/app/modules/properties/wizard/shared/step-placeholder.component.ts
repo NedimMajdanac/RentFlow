@@ -1,11 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { WizardStepComponent } from './wizard-step.component';
 
 @Component({
   selector: 'app-step-placeholder',
-  standalone: true,
-  imports: [WizardStepComponent],
+  standalone: false,
   template: `
     <app-wizard-step [title]="title" subtitle="Ovaj korak još nije napravljen.">
       <p class="note">Uskoro.</p>

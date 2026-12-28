@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-placeholder',
-  standalone: true,
+  standalone: false,
   template: `
     <div class="ph">
       <h1>{{ title }}</h1>

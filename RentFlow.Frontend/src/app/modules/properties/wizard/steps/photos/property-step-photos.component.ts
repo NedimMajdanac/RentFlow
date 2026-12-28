@@ -3,12 +3,10 @@ import { Router } from '@angular/router';
 import { PropertyDraftService } from '../../property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from '../../property-wizard.config';
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, PHOTO_TYPES, looksLikeImage, photoKey } from '../../shared/photo-rules';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 @Component({
   selector: 'app-property-step-photos',
-  standalone: true,
-  imports: [WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-photos.component.html',
   styleUrls: ['../../shared/wizard-form.css', './property-step-photos.component.css'],
 })

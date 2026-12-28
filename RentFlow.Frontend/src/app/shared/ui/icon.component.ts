@@ -59,7 +59,7 @@ export function amenityIconName(name: string): string {
 
 @Component({
   selector: 'app-icon',
-  standalone: true,
+  standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <svg [attr.width]="size()" [attr.height]="size()" viewBox="0 0 24 24"

@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, HostListener, afterNextRender, inject, input, output, signal, computed } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, Validators } from '@angular/forms';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { formatDateOnly } from '../../../core/utils/date-utils';
 import { formatMoney, formatRate } from '../../../core/utils/money';
@@ -13,8 +13,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
 
 @Component({
   selector: 'app-resolve-transaction-dialog',
-  standalone: true,
-  imports: [ReactiveFormsModule],
+  standalone: false,
   template: `
     <div class="overlay" (click)="close()">
       <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="rs-title" aria-describedby="rs-text"

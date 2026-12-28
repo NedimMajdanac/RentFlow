@@ -1,0 +1,558 @@
+[
+  {
+    "file": "src/app/app.ts",
+    "decorator": "@Component",
+    "className": "App",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterOutlet"
+    ]
+  },
+  {
+    "file": "src/app/core/layout/placeholder.component.ts",
+    "decorator": "@Component",
+    "className": "PlaceholderComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  },
+  {
+    "file": "src/app/core/layout/shell.component.ts",
+    "decorator": "@Component",
+    "className": "ShellComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterOutlet",
+      "RouterLink",
+      "RouterLinkActive"
+    ]
+  },
+  {
+    "file": "src/app/modules/admin/admin-dashboard.component.ts",
+    "decorator": "@Component",
+    "className": "AdminDashboardComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  },
+  {
+    "file": "src/app/modules/auth/login/login.component.ts",
+    "decorator": "@Component",
+    "className": "LoginComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/auth/login-success/login-success.component.ts",
+    "decorator": "@Component",
+    "className": "LoginSuccessComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  },
+  {
+    "file": "src/app/modules/auth/register/register.component.ts",
+    "decorator": "@Component",
+    "className": "RegisterComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/details/contract-details.component.ts",
+    "decorator": "@Component",
+    "className": "ContractDetailsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "IconComponent",
+      "ContractTermsDialogComponent",
+      "ContractDocumentCardComponent",
+      "ContractPaymentsComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/document/contract-document-card.component.ts",
+    "decorator": "@Component",
+    "className": "ContractDocumentCardComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "IconComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/list/contracts-list.component.ts",
+    "decorator": "@Component",
+    "className": "ContractsListComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/list/contracts-page.component.ts",
+    "decorator": "@Component",
+    "className": "ContractsPageComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "ContractsSwitchComponent",
+      "ContractsListComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/shared/contracts-switch.component.ts",
+    "decorator": "@Component",
+    "className": "ContractsSwitchComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/contracts/terms/contract-terms-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "ContractTermsDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/errors/forbidden.component.ts",
+    "decorator": "@Component",
+    "className": "ForbiddenComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/listings/browse/browse-listings.component.ts",
+    "decorator": "@Component",
+    "className": "BrowseListingsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/listings/details/listing-details.component.ts",
+    "decorator": "@Component",
+    "className": "ListingDetailsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "IconComponent",
+      "SendRequestDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/profile/profile.component.ts",
+    "decorator": "@Component",
+    "className": "ProfileComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/edit/property-edit.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyEditComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "IconComponent",
+      "AmenityPickerComponent",
+      "PropertyPhotosDialogComponent",
+      "PropertyStatsComponent",
+      "ReceivedRequestsComponent",
+      "ContractsListComponent",
+      "SalesListComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/edit/property-photos-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyPhotosDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "IconComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/edit/property-stats.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStatsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "IconComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/list/my-properties.component.ts",
+    "decorator": "@Component",
+    "className": "MyPropertiesComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/property-wizard.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyWizardComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterOutlet",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/shared/step-placeholder.component.ts",
+    "decorator": "@Component",
+    "className": "StepPlaceholderComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/shared/wizard-step.component.ts",
+    "decorator": "@Component",
+    "className": "WizardStepComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/basic/property-step-basic.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepBasicComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/details/property-step-details.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepDetailsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/features/property-step-features.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepFeaturesComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/location/property-step-location.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepLocationComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/photos/property-step-photos.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepPhotosComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/properties/wizard/steps/publish-step/property-step-publish.component.ts",
+    "decorator": "@Component",
+    "className": "PropertyStepPublishComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "WizardStepComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/public/landing/landing.component.ts",
+    "decorator": "@Component",
+    "className": "LandingComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/refunds/details/refund-details-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "RefundDetailsDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/refunds/list/refunds-page.component.ts",
+    "decorator": "@Component",
+    "className": "RefundsPageComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "TransactionsSwitchComponent",
+      "RefundCardComponent",
+      "ResolveRefundDialogComponent",
+      "RefundDetailsDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/refunds/record/record-refund-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "RecordRefundDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/refunds/resolve/resolve-refund-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "ResolveRefundDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/refunds/shared/refund-card.component.ts",
+    "decorator": "@Component",
+    "className": "RefundCardComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/my/my-requests.component.ts",
+    "decorator": "@Component",
+    "className": "MyRequestsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "RequestsSwitchComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/received/received-requests-page.component.ts",
+    "decorator": "@Component",
+    "className": "ReceivedRequestsPageComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "RequestsSwitchComponent",
+      "ReceivedRequestsComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/received/received-requests.component.ts",
+    "decorator": "@Component",
+    "className": "ReceivedRequestsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "RequestDecisionDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/received/request-decision-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "RequestDecisionDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "IconComponent",
+      "ContractTermsDialogComponent",
+      "SalePriceDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/send/send-request-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "SendRequestDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/requests/shared/requests-switch.component.ts",
+    "decorator": "@Component",
+    "className": "RequestsSwitchComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/sales/complete/complete-sale-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "CompleteSaleDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/sales/details/sale-details.component.ts",
+    "decorator": "@Component",
+    "className": "SaleDetailsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "IconComponent",
+      "SalePriceDialogComponent",
+      "CompleteSaleDialogComponent",
+      "ContractDocumentCardComponent",
+      "ContractPaymentsComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/sales/list/sales-list.component.ts",
+    "decorator": "@Component",
+    "className": "SalesListComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/sales/list/sales-page.component.ts",
+    "decorator": "@Component",
+    "className": "SalesPageComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink",
+      "ContractsSwitchComponent",
+      "SalesListComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/sales/price/sale-price-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "SalePriceDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/change-currency/change-currency-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "ChangeCurrencyDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/contract-payments/contract-payments.component.ts",
+    "decorator": "@Component",
+    "className": "ContractPaymentsComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "TransactionCardComponent",
+      "RecordPaymentDialogComponent",
+      "ResolveTransactionDialogComponent",
+      "RecordRefundDialogComponent",
+      "ResolveRefundDialogComponent",
+      "ChangeCurrencyDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/list/transactions-page.component.ts",
+    "decorator": "@Component",
+    "className": "TransactionsPageComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule",
+      "RouterLink",
+      "TransactionCardComponent",
+      "ResolveTransactionDialogComponent",
+      "TransactionsSwitchComponent",
+      "RecordRefundDialogComponent",
+      "ResolveRefundDialogComponent",
+      "ChangeCurrencyDialogComponent"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/record/record-payment-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "RecordPaymentDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/resolve/resolve-transaction-dialog.component.ts",
+    "decorator": "@Component",
+    "className": "ResolveTransactionDialogComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "ReactiveFormsModule"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/shared/transaction-card.component.ts",
+    "decorator": "@Component",
+    "className": "TransactionCardComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/modules/transactions/shared/transactions-switch.component.ts",
+    "decorator": "@Component",
+    "className": "TransactionsSwitchComponent",
+    "wasStandalone": true,
+    "removedImports": [
+      "RouterLink"
+    ]
+  },
+  {
+    "file": "src/app/shared/ui/amenity-picker.component.ts",
+    "decorator": "@Component",
+    "className": "AmenityPickerComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  },
+  {
+    "file": "src/app/shared/ui/icon.component.ts",
+    "decorator": "@Component",
+    "className": "IconComponent",
+    "wasStandalone": true,
+    "removedImports": []
+  }
+]

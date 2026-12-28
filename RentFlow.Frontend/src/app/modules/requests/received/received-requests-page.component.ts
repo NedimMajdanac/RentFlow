@@ -1,12 +1,8 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { RequestsSwitchComponent } from '../shared/requests-switch.component';
-import { ReceivedRequestsComponent } from './received-requests.component';
 
 @Component({
   selector: 'app-received-requests-page',
-  standalone: true,
-  imports: [RouterLink, RequestsSwitchComponent, ReceivedRequestsComponent],
+  standalone: false,
   template: `
     <div class="page">
       <header class="head">

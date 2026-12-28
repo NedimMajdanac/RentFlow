@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, HostListener, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { map } from 'rxjs';
 import { extractFieldErrors } from '../../../../../core/http/api-error';
@@ -20,7 +20,6 @@ import {
 import { PropertyService } from '../../../property.service';
 import { PropertyDraft, PropertyDraftService } from '../../property-draft.service';
 import { WIZARD_BASE, WIZARD_STEPS } from '../../property-wizard.config';
-import { WizardStepComponent } from '../../shared/wizard-step.component';
 
 
 
@@ -45,8 +44,7 @@ const REQUIRED_MESSAGES: Record<Field, string> = {
 
 @Component({
   selector: 'app-property-step-details',
-  standalone: true,
-  imports: [ReactiveFormsModule, WizardStepComponent],
+  standalone: false,
   templateUrl: './property-step-details.component.html',
   styleUrls: ['../../shared/wizard-form.css', './property-step-details.component.css'],
 })

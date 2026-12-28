@@ -1,16 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Amenity, AmenityService } from '../../../core/services/amenity.service';
 import { Currency, CurrencyService } from '../../../core/services/currency.service';
 import { mediaUrl } from '../../../core/utils/media-url';
-import { IconComponent } from '../../../shared/ui/icon.component';
-import { AmenityPickerComponent } from '../../../shared/ui/amenity-picker.component';
 import { ListingStatus } from '../../listings/listing.models';
 import { ListingService } from '../../listings/services/listing.service';
 import { ListingUpdateRequest, PropertyDetails, PropertyListingSummary } from '../property-edit.models';
@@ -30,12 +28,7 @@ import { PropertyService } from '../property.service';
 import { FIELD_RULES, PropertyField } from '../shared/property-field-rules';
 import { MAX_AMOUNT, decimalValidator, floorVsTotal, moneyValidator, notBlank } from '../shared/form-validators';
 import { parseDecimal, toNumberOrNull } from '../wizard/shared/parse-number';
-import { PropertyPhotosDialogComponent } from './property-photos-dialog.component';
-import { PropertyStatsComponent } from './property-stats.component';
-import { ReceivedRequestsComponent } from '../../requests/received/received-requests.component';
 import { RequestService } from '../../requests/services/request.service';
-import { ContractsListComponent } from '../../contracts/list/contracts-list.component';
-import { SalesListComponent } from '../../sales/list/sales-list.component';
 
 type TabKey = 'details' | 'price' | 'stats' | 'requests' | 'contracts';
 type DetailsField = PropertyField | 'description' | 'amenityIds';
@@ -90,8 +83,7 @@ const floorLabel = (n: number) => (n < 0 ? 'Suteren' : n === 0 ? 'Prizemlje' : `
 
 @Component({
   selector: 'app-property-edit',
-  standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, IconComponent, AmenityPickerComponent, PropertyPhotosDialogComponent, PropertyStatsComponent, ReceivedRequestsComponent, ContractsListComponent, SalesListComponent],
+  standalone: false,
   templateUrl: './property-edit.component.html',
   styleUrl: './property-edit.component.css',
 })

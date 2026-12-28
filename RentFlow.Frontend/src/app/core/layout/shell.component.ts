@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthApiService } from '../../api-services/auth-api.service';
 import { CurrentUserService } from '../services/current-user.service';
@@ -13,8 +13,7 @@ interface NavItem {
 
 @Component({
   selector: 'app-shell',
-  standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  standalone: false,
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css',
 })

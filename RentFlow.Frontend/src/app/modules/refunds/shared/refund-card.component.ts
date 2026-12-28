@@ -1,5 +1,4 @@
 import { Component, computed, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { formatDateOnly, formatTimestamp } from '../../../core/utils/date-utils';
 import { formatMoney, formatRate } from '../../../core/utils/money';
 import { PURPOSE_LABELS } from '../../transactions/shared/transaction-labels';
@@ -8,8 +7,7 @@ import { REFUND_STATUS_HINTS, REFUND_STATUS_LABELS } from './refund-labels';
 
 @Component({
   selector: 'app-refund-card',
-  standalone: true,
-  imports: [RouterLink],
+  standalone: false,
   template: `
     <article class="rf" [class.rf--pending]="item().status === 'Pending'">
       <div class="rf__main">

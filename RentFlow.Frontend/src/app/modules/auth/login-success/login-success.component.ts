@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-login-success',
-  standalone: true,
+  standalone: false,
   template: `
     <div class="page">
       <div class="card" role="status" aria-live="polite">
