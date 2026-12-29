@@ -39,7 +39,7 @@ export const routes: Routes = [
       { path: 'contracts/sales', loadChildren: () => import('./features/sales/sales.module').then((m) => m.SalesModule) },
       { path: 'contracts', loadChildren: () => import('./features/contracts/contracts.module').then((m) => m.ContractsModule) },
 
-      // payments (/transactions) and refunds (/transactions/refunds)
+      { path: 'transactions/overview', loadChildren: () => import('./features/ledger/ledger.module').then((m) => m.LedgerModule) },
       { path: 'transactions', loadChildren: () => import('./features/transactions/transactions.module').then((m) => m.TransactionsModule) },
 
       ...PLACEHOLDERS.map(([path, title]) => ({
