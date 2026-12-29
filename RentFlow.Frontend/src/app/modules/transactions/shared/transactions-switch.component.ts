@@ -7,6 +7,7 @@ import { Component, input } from '@angular/core';
     <nav class="seg" aria-label="Vrsta transakcija">
       <a routerLink="/transactions" [class.seg--on]="active() === 'payments'" [attr.aria-current]="active() === 'payments' ? 'page' : null">Uplate</a>
       <a routerLink="/transactions/refunds" [class.seg--on]="active() === 'refunds'" [attr.aria-current]="active() === 'refunds' ? 'page' : null">Povrati</a>
+      <a routerLink="/transactions/overview" [class.seg--on]="active() === 'overview'" [attr.aria-current]="active() === 'overview' ? 'page' : null">Pregled</a>
     </nav>
   `,
   styles: `
@@ -19,5 +20,5 @@ import { Component, input } from '@angular/core';
   `,
 })
 export class TransactionsSwitchComponent {
-  readonly active = input.required<'payments' | 'refunds'>();
+  readonly active = input.required<'payments' | 'refunds' | 'overview'>();
 }
