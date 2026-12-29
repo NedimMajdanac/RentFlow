@@ -1,0 +1,70 @@
+:host {
+  --navy: #14213d; --blue: #2158d8; --blue-dark: #1b47b0; --muted: #5d6b8a;
+  --border: #e3e8f3; --page: #f6f8fd; --danger: #d93025;
+  display: block; color: var(--navy);
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+h2, h3, p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.card { border: 1px solid var(--border); border-radius: 14px; background: #fff; overflow: hidden; }
+.card__head { padding: 20px 24px 16px; }
+.card__head h2 { font-size: 20px; font-weight: 800; }
+.total { margin-left: 8px; color: var(--muted); font-size: 15px; font-weight: 500; }
+
+/* ---------- table ---------- */
+.scroll { overflow-x: auto; }
+.is-loading { opacity: .55; pointer-events: none; transition: opacity .15s; }
+.table { width: 100%; min-width: 860px; border-collapse: collapse; }
+.table th { padding: 12px 24px; background: var(--page); color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase; white-space: nowrap; }
+.table td { padding: 14px 24px; border-top: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+.wrap { overflow-wrap: anywhere; }
+.row--off td { background: #fafbfd; color: var(--muted); }
+.row--off .avatar { opacity: .6; }
+
+.person { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar { position: relative; display: grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: var(--blue); color: #fff; font-size: 14px; font-weight: 700; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.person__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.person__text strong { display: flex; align-items: center; gap: 8px; font-size: 15px; overflow-wrap: anywhere; }
+.person__text small { color: var(--muted); font-size: 12px; }
+.verified { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--blue); color: #fff; font-size: 11px; font-weight: 800; }
+
+.chip { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #eef2f8; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip--admin { background: #e6eefc; color: var(--blue); }
+.chip--user { background: #eef2f8; color: #44506b; }
+.chip--on { background: #e3f6ec; color: #12805c; }
+.chip--off { background: #fdecea; color: #a1261b; }
+
+/* ---------- states ---------- */
+.state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 24px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); }
+.state h3 { color: var(--navy); font-size: 20px; }
+.state--error p { color: var(--danger); }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.btn:hover { background: var(--blue-dark); }
+
+/* ---------- pager ---------- */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-top: 1px solid var(--border); }
+.pager__info { color: var(--muted); font-size: 15px; }
+.pager__nav { display: flex; align-items: center; gap: 6px; }
+.pg { display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); font: inherit; font-size: 15px; cursor: pointer; }
+.pg:hover:not(:disabled):not(.pg--on):not(.pg--gap) { background: #eef2f8; }
+.pg--on { background: #e0e9fc; color: var(--blue); font-weight: 700; }
+.pg--gap { cursor: default; color: var(--muted); }
+.pg:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ---------- narrow screens: every row becomes a card with labelled fields ---------- */
+@media (max-width: 800px) {
+  .table { min-width: 0; }
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table td { display: block; }
+  .table tr { padding: 14px 16px; border-top: 1px solid var(--border); }
+  .table td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: right; }
+  .table td::before { content: attr(data-label); flex: none; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; text-align: left; }
+  .table td:first-child { justify-content: flex-start; padding-bottom: 10px; text-align: left; }
+  .table td:first-child::before { display: none; }
+  .card__head { padding: 16px; }
+  .pager { flex-direction: column; align-items: flex-start; padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .is-loading { transition: none; } }
