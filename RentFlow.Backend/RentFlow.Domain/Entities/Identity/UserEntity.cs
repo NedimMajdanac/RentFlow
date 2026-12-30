@@ -54,6 +54,9 @@ public sealed class UserEntity : BaseEntity
     /// </summary>
     public bool IsVerified { get; private set; }
 
+    /// <summary>Makes every token issued so far invalid: every session, on every device, has to sign in again.</summary>
+    public void RevokeTokens() => TokenVersion++;
+
     /// <summary>
     /// Recalculates <see cref="IsVerified"/>. Call after any change of Phone, City or Address.
     /// </summary>
