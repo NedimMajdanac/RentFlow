@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Admin.Agreements.Queries.GetAdminAgreements;
 using RentFlow.Application.Modules.Admin.Listings.Commands.AdminChangeListingStatus;
 using RentFlow.Application.Modules.Admin.Listings.Queries.GetAdminListings;
 using RentFlow.Application.Modules.Admin.Requests.Commands.AdminChangeRequestStatus;
@@ -55,4 +56,9 @@ public sealed class AdminController(ISender mediator) : ControllerBase
     [HttpPost("requests/{id:int}/cancel")]
     public Task<ChangeRequestStatusCommandDto> Cancel(int id, CancellationToken ct)
         => mediator.Send(new AdminChangeRequestStatusCommand(id, RequestAction.Cancel), ct);
+
+    /// <summary>Rental agreements and sale records of everybody, filtered by status and date. Admins only.</summary>
+    [HttpGet("agreements")]
+    public Task<PageResult<GetAdminAgreementsQueryDto>> Get([FromQuery] GetAdminAgreementsQuery query, CancellationToken ct)
+        => mediator.Send(query, ct);
 }
