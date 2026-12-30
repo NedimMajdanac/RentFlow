@@ -1,6 +1,30 @@
 import { ListingStatus } from '../listings/listing.models';
 import { ListingKind, PropertyType } from '../properties/property.models';
 import { RequestStatus } from '../requests/request.models';
+import { ContractStatus } from '../contracts/contract.models';
+
+export interface AdminAgreement {
+  id: number;
+  contractType: ListingKind;
+  documentNumber: string;
+  status: ContractStatus;
+  startDate: string;
+  endDate: string | null;
+  completedOn: string | null;
+  amount: number;
+  currencyCode: string;
+  deposit: number | null;
+  propertyId: number;
+  propertyTitle: string;
+  cityName: string;
+  firstPartyId: number;
+  firstPartyName: string;
+  secondPartyId: number;
+  secondPartyName: string;
+  createdAtUtc: string;
+  paymentCount: number;
+  refundCount: number;
+}
 
 export interface AdminListing {
   id: number;

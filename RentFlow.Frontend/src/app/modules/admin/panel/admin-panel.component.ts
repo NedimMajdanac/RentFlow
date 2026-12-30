@@ -8,13 +8,15 @@ import { Component } from '@angular/core';
     <div class="page">
       <header class="head">
         <h1>Administracija</h1>
-        <p>Pregled korisnika, oglasa i zahtjeva.</p>
+        <p>Pregled korisnika, oglasa, zahtjeva, ugovora i transakcija.</p>
       </header>
 
       <nav class="tabs" aria-label="Administracija">
         <a routerLink="/admin/users" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Korisnici</a>
         <a routerLink="/admin/listings" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Oglasi</a>
         <a routerLink="/admin/requests" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Zahtjevi</a>
+        <a routerLink="/admin/agreements" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Ugovori</a>
+        <a routerLink="/admin/transactions" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Transakcije</a>
       </nav>
 
       <router-outlet />
@@ -26,7 +28,7 @@ import { Component } from '@angular/core';
     .page { max-width: 1280px; margin: 0 auto; padding: 36px 40px 56px; }
     .head h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
     .head p { margin-top: 6px; color: #5d6b8a; font-size: 18px; }
-    .tabs { display: inline-flex; gap: 4px; margin: 28px 0 20px; padding: 4px; border: 1px solid #e3e8f3; border-radius: 10px; background: #fff; }
+    .tabs { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; margin: 28px 0 20px; padding: 4px; border: 1px solid #e3e8f3; border-radius: 10px; background: #fff; }
     .tabs a { padding: 8px 20px; border-radius: 8px; color: #5d6b8a; font-size: 14px; font-weight: 600; text-decoration: none; }
     .tabs a:hover:not(.tabs--on) { background: #f4f7fd; color: #14213d; }
     .tabs a.tabs--on { background: #2158d8; color: #fff; }

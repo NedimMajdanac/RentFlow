@@ -41,3 +41,43 @@
 
 .btn--md { height: 44px; padding: 0 22px; font-size: 15px; }
 .btn--md.btn--light { border: 1px solid var(--border); background: #fff; color: var(--navy); }
+
+/* the period filter, the banner of the one-record view, and the cells of the agreements and transactions tables */
+.period { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 0 24px 16px; }
+.period__label { color: var(--muted); font-size: 14px; font-weight: 600; }
+.period label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.period input[type='date'] { height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.period input[type='date']:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(33, 88, 216, .12); }
+.period input.is-invalid { border-color: var(--danger) !important; }
+.period__error { flex-basis: 100%; color: var(--danger); font-size: 13px; }
+
+.text-btn { padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.text-btn:hover { text-decoration: underline; }
+.link { color: var(--blue); font-size: 14px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.link:hover { text-decoration: underline; }
+
+.focus { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 0 24px 16px; padding: 12px 14px; border-radius: 10px; background: #eef3fe; color: #1b47b0; font-size: 14px; line-height: 1.5; }
+.focus__links { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.kindrow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.party { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.party b { color: var(--muted); font-weight: 600; }
+.lines { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+
+.chip--cs-Draft { background: #fff3d6; color: #8a5a00; }
+.chip--cs-Active { background: #e3f6ec; color: #12805c; }
+.chip--cs-Completed { background: #e6eefc; color: var(--blue); }
+.chip--cs-Terminated { background: #fdecea; color: #a1261b; }
+.chip--tx-Pending { background: #fff3d6; color: #8a5a00; }
+.chip--tx-Completed { background: #e3f6ec; color: #12805c; }
+.chip--tx-Failed { background: #fdecea; color: #a1261b; }
+.chip--k-Payment { background: #e6eefc; color: var(--blue); }
+.chip--k-Refund { background: #fff3d6; color: #8a5a00; }
+
+@media (max-width: 800px) {
+  .period { padding: 0 16px 14px; }
+  .focus { margin: 0 16px 14px; }
+}
+
+.window-note { margin: 0; padding: 0 24px 16px; color: #8a5a00; font-size: 13px; }
+@media (max-width: 800px) { .window-note { padding: 0 16px 14px; } }

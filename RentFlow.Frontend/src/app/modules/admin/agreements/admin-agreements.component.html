@@ -1,0 +1,116 @@
+<section class="card" [attr.aria-busy]="loading()">
+  <header class="card__head">
+    <h2>Ugovori i kupoprodaje <span class="total">{{ total() }} ukupno</span></h2>
+  </header>
+
+  @if (contractId() !== null) {
+    <div class="focus" role="status">
+      <span>Prikazan je samo ugovor <b>{{ focusText() }}</b>.</span>
+      <span class="focus__links">
+        <a class="link" routerLink="/admin/transactions" [queryParams]="{ contractId: contractId() }">Pogledaj uplate i povrate</a>
+        <button type="button" class="text-btn" (click)="showAll()">Prikaži sve ugovore</button>
+      </span>
+    </div>
+  }
+
+  <div class="filters" role="group" aria-label="Filtriranje ugovora po statusu">
+    <button type="button" class="pill" [class.pill--on]="status() === ''" [attr.aria-pressed]="status() === ''" (click)="setStatus('')">Svi</button>
+    @for (p of pills; track p.value) {
+      <button type="button" class="pill" [class.pill--on]="status() === p.value"
+              [attr.aria-pressed]="status() === p.value" (click)="setStatus(p.value)">{{ p.label }}</button>
+    }
+  </div>
+
+  <div class="period" role="group" aria-label="Period" [formGroup]="period">
+    <span class="period__label">Početak najma ili datum dogovora:</span>
+    <label>Od <input type="date" formControlName="from" [class.is-invalid]="rangeInvalid" /></label>
+    <label>Do <input type="date" formControlName="to" [class.is-invalid]="rangeInvalid" /></label>
+    @if (filtersSet()) { <button type="button" class="text-btn" (click)="clearFilters()">Očisti filtere</button> }
+    @if (rangeInvalid) { <small class="period__error" role="alert">Krajnji datum ne može biti prije početnog.</small> }
+  </div>
+
+  @if (error()) {
+    <div class="state state--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--md" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !items().length) {
+    <div class="state"><p>Učitavanje ugovora...</p></div>
+  } @else if (showEmpty()) {
+    <div class="state">
+      <h3>{{ filtered() ? 'Nema rezultata' : 'Nema ugovora' }}</h3>
+      <p>{{ filtered() ? 'Nijedan ugovor ne odgovara odabranim filterima.' : 'Ugovori o najmu i kupoprodaje pojavit će se ovdje.' }}</p>
+      @if (filtered()) { <button type="button" class="btn btn--md btn--light" (click)="clearAll()">Prikaži sve ugovore</button> }
+    </div>
+  } @else {
+    <div class="scroll" [class.is-loading]="loading()">
+      <table class="table">
+        <caption class="sr-only">Ugovori o najmu i kupoprodaje svih korisnika</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ugovor</th>
+            <th scope="col">Vrsta</th>
+            <th scope="col">Strane</th>
+            <th scope="col">Iznos</th>
+            <th scope="col">Datum</th>
+            <th scope="col">Status</th>
+            <th scope="col">Uplate i povrati</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of items(); track a.id) {
+            <tr>
+              <td data-label="Ugovor">
+                <div class="cell-title">
+                  <strong>{{ a.documentNumber }}</strong>
+                  <small>{{ a.propertyTitle }} · {{ a.cityName }}</small>
+                </div>
+              </td>
+              <td data-label="Vrsta"><span [class]="'chip chip--kind-' + a.contractType">{{ kindLabel(a) }}</span></td>
+              <td data-label="Strane">
+                <span class="party"><b>{{ parties(a).first }}:</b> {{ a.firstPartyName }}</span>
+                <span class="party"><b>{{ parties(a).second }}:</b> {{ a.secondPartyName }}</span>
+              </td>
+              <td data-label="Iznos">
+                <div class="cell-title">
+                  <strong class="nowrap">{{ amount(a) }}</strong>
+                  @if (deposit(a); as d) { <small>Depozit {{ d }}</small> }
+                </div>
+              </td>
+              <td data-label="Datum">
+                <span class="lines">@for (l of dates(a); track l) { <span>{{ l }}</span> }</span>
+              </td>
+              <td data-label="Status"><span [class]="'chip chip--cs-' + a.status">{{ statusLabel(a) }}</span></td>
+              <td data-label="Uplate i povrati">
+                @if (hasRelated(a)) {
+                  <a class="link" routerLink="/admin/transactions" [queryParams]="{ contractId: a.id }">{{ related(a) }}</a>
+                } @else {
+                  <span class="muted">{{ related(a) }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!error() && total() > 0) {
+    <footer class="pager">
+      <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} ugovora</span>
+      @if (totalPages() > 1) {
+        <nav class="pager__nav" aria-label="Stranice">
+          <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+          @for (n of pageItems(); track $index) {
+            @if (n === '…') { <span class="pg pg--gap">…</span> }
+            @else {
+              <button type="button" class="pg" [class.pg--on]="n === page()"
+                      [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+            }
+          }
+          <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+        </nav>
+      }
+    </footer>
+  }
+</section>
