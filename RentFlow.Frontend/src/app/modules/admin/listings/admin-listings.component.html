@@ -1,0 +1,99 @@
+<section class="card" [attr.aria-busy]="loading()">
+  <header class="card__head">
+    <h2>Oglasi <span class="total">{{ total() }} ukupno</span></h2>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtriranje oglasa po statusu">
+    <button type="button" class="pill" [class.pill--on]="status() === ''" [attr.aria-pressed]="status() === ''" (click)="setStatus('')">Svi</button>
+    @for (p of pills; track p.value) {
+      <button type="button" class="pill" [class.pill--on]="status() === p.value"
+              [attr.aria-pressed]="status() === p.value" (click)="setStatus(p.value)">{{ p.label }}</button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="state state--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--md" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !items().length) {
+    <div class="state"><p>Učitavanje oglasa...</p></div>
+  } @else if (showEmpty()) {
+    <div class="state">
+      <h3>{{ status() ? 'Nema rezultata' : 'Nema oglasa' }}</h3>
+      <p>{{ status() ? 'Nijedan oglas nema odabrani status.' : 'Oglasi će se pojaviti ovdje čim ih korisnici objave.' }}</p>
+      @if (status()) { <button type="button" class="btn btn--md btn--light" (click)="setStatus('')">Prikaži sve oglase</button> }
+    </div>
+  } @else {
+    <div class="scroll" [class.is-loading]="loading()">
+      <table class="table">
+        <caption class="sr-only">Oglasi svih vlasnika</caption>
+        <thead>
+          <tr>
+            <th scope="col">Oglas</th>
+            <th scope="col">Vlasnik</th>
+            <th scope="col">Vrsta</th>
+            <th scope="col">Cijena</th>
+            <th scope="col">Status</th>
+            <th scope="col">Kreiran</th>
+            <th scope="col"><span class="sr-only">Radnje</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of items(); track l.id) {
+            <tr>
+              <td data-label="Oglas">
+                <div class="cell-title">
+                  <strong>{{ l.title }}</strong>
+                  <small>{{ typeLabel(l) }} · {{ l.cityName }} · ID {{ l.id }}</small>
+                </div>
+              </td>
+              <td data-label="Vlasnik" class="wrap">{{ l.ownerName }}</td>
+              <td data-label="Vrsta"><span [class]="'chip chip--kind-' + l.listingType">{{ kindLabel(l) }}</span></td>
+              <td data-label="Cijena" class="nowrap">{{ price(l) }}</td>
+              <td data-label="Status"><span [class]="'chip chip--ls-' + l.status">{{ statusLabel(l) }}</span></td>
+              <td data-label="Kreiran">{{ created(l) }}</td>
+              <td data-label="Radnje">
+                <div class="actions">
+                  @if (l.canUnpublish) { <button type="button" class="btn btn--sm btn--light" (click)="ask(l, 'unpublish-listing')">Povuci</button> }
+                  @if (l.canClose) { <button type="button" class="btn btn--sm btn--danger-light" (click)="ask(l, 'close-listing')">Zatvori</button> }
+                  @if (!hasActions(l)) { <span class="muted">—</span> }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!error() && total() > 0) {
+    <footer class="pager">
+      <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} oglasa</span>
+      @if (totalPages() > 1) {
+        <nav class="pager__nav" aria-label="Stranice">
+          <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+          @for (n of pageItems(); track $index) {
+            @if (n === '…') { <span class="pg pg--gap">…</span> }
+            @else {
+              <button type="button" class="pg" [class.pg--on]="n === page()"
+                      [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+            }
+          }
+          <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+        </nav>
+      }
+    </footer>
+  }
+</section>
+
+@if (dialog(); as d) {
+  <app-admin-confirm-dialog [title]="d.title" [subject]="d.subject" [text]="d.text"
+                            [confirmLabel]="d.confirmLabel" [danger]="d.danger" [withNote]="d.withNote"
+                            [busy]="busy()" [error]="actionError()"
+                            (confirmed)="confirm()" (closed)="cancelAsk()" />
+}
+
+@if (toast(); as t) {
+  <div class="toast" role="status" aria-live="polite">{{ t }}</div>
+}

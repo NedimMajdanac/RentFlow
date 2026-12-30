@@ -1,0 +1,101 @@
+<section class="card" [attr.aria-busy]="loading()">
+  <header class="card__head">
+    <h2>Zahtjevi <span class="total">{{ total() }} ukupno</span></h2>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filtriranje zahtjeva po statusu">
+    <button type="button" class="pill" [class.pill--on]="status() === ''" [attr.aria-pressed]="status() === ''" (click)="setStatus('')">Svi</button>
+    @for (p of pills; track p.value) {
+      <button type="button" class="pill" [class.pill--on]="status() === p.value"
+              [attr.aria-pressed]="status() === p.value" (click)="setStatus(p.value)">{{ p.label }}</button>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="state state--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--md" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !items().length) {
+    <div class="state"><p>Učitavanje zahtjeva...</p></div>
+  } @else if (showEmpty()) {
+    <div class="state">
+      <h3>{{ status() ? 'Nema rezultata' : 'Nema zahtjeva' }}</h3>
+      <p>{{ status() ? 'Nijedan zahtjev nema odabrani status.' : 'Zahtjevi za najam i kupovinu pojavit će se ovdje.' }}</p>
+      @if (status()) { <button type="button" class="btn btn--md btn--light" (click)="setStatus('')">Prikaži sve zahtjeve</button> }
+    </div>
+  } @else {
+    <div class="scroll" [class.is-loading]="loading()">
+      <table class="table">
+        <caption class="sr-only">Zahtjevi za najam i kupovinu</caption>
+        <thead>
+          <tr>
+            <th scope="col">Zahtjev</th>
+            <th scope="col">Vrsta</th>
+            <th scope="col">Podnosilac</th>
+            <th scope="col">Vlasnik</th>
+            <th scope="col">Status</th>
+            <th scope="col">Poslano</th>
+            <th scope="col"><span class="sr-only">Radnje</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of items(); track r.id) {
+            <tr>
+              <td data-label="Zahtjev">
+                <div class="cell-title">
+                  <strong>{{ r.listingTitle }}</strong>
+                  <small>ID {{ r.id }}@if (period(r); as p) { · {{ p }} }</small>
+                  @if (r.message) { <span class="msg">{{ r.message }}</span> }
+                  @if (r.responseNote) { <span class="msg"><b>Odgovor:</b> {{ r.responseNote }}</span> }
+                </div>
+              </td>
+              <td data-label="Vrsta"><span [class]="'chip chip--kind-' + r.listingType">{{ kindLabel(r) }}</span></td>
+              <td data-label="Podnosilac" class="wrap">{{ r.requesterName }}</td>
+              <td data-label="Vlasnik" class="wrap">{{ r.ownerName }}</td>
+              <td data-label="Status"><span [class]="'chip chip--rs-' + r.status">{{ statusLabel(r) }}</span></td>
+              <td data-label="Poslano">{{ sent(r) }}</td>
+              <td data-label="Radnje">
+                <div class="actions">
+                  @if (r.canReject) { <button type="button" class="btn btn--sm btn--light" (click)="ask(r, 'reject-request')">Odbij</button> }
+                  @if (r.canCancel) { <button type="button" class="btn btn--sm btn--danger-light" (click)="ask(r, 'cancel-request')">Otkaži</button> }
+                  @if (!hasActions(r)) { <span class="muted">—</span> }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!error() && total() > 0) {
+    <footer class="pager">
+      <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} zahtjeva</span>
+      @if (totalPages() > 1) {
+        <nav class="pager__nav" aria-label="Stranice">
+          <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+          @for (n of pageItems(); track $index) {
+            @if (n === '…') { <span class="pg pg--gap">…</span> }
+            @else {
+              <button type="button" class="pg" [class.pg--on]="n === page()"
+                      [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+            }
+          }
+          <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+        </nav>
+      }
+    </footer>
+  }
+</section>
+
+@if (dialog(); as d) {
+  <app-admin-confirm-dialog [title]="d.title" [subject]="d.subject" [text]="d.text"
+                            [confirmLabel]="d.confirmLabel" [danger]="d.danger" [withNote]="d.withNote"
+                            [busy]="busy()" [error]="actionError()"
+                            (confirmed)="confirm($event)" (closed)="cancelAsk()" />
+}
+
+@if (toast(); as t) {
+  <div class="toast" role="status" aria-live="polite">{{ t }}</div>
+}
