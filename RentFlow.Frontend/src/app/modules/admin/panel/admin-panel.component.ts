@@ -8,11 +8,13 @@ import { Component } from '@angular/core';
     <div class="page">
       <header class="head">
         <h1>Administracija</h1>
-        <p>Pregled korisnika aplikacije.</p>
+        <p>Pregled korisnika, oglasa i zahtjeva.</p>
       </header>
 
       <nav class="tabs" aria-label="Administracija">
         <a routerLink="/admin/users" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Korisnici</a>
+        <a routerLink="/admin/listings" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Oglasi</a>
+        <a routerLink="/admin/requests" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Zahtjevi</a>
       </nav>
 
       <router-outlet />
