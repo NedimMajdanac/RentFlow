@@ -25,6 +25,7 @@ export const routes: Routes = [
     canActivate: [myAuthGuard],
     children: [
       { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then((m) => m.ProfileModule) },
+      { path: 'settings', loadChildren: () => import('./features/settings/settings.module').then((m) => m.SettingsModule) },
       {
         path: 'admin',
         canActivate: [adminGuard],
