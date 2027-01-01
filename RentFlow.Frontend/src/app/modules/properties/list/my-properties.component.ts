@@ -21,6 +21,9 @@ import {
 } from '../property.models';
 import { PropertyService } from '../property.service';
 import { PropertyDraftService } from '../wizard/property-draft.service';
+import { effect, untracked } from '@angular/core';
+import { viewFromPreference } from '../../../core/utils/list-view';
+import { UserSettingsService } from '../../../core/services/user-settings.service';
 
 const PAGE_SIZE = 8;
 const VIEW_KEY = 'rentflow.propertiesView';
@@ -35,6 +38,8 @@ type ViewMode = 'list' | 'cards';
   styleUrl: './my-properties.component.css',
 })
 export class MyPropertiesComponent {
+  private readonly settings = inject(UserSettingsService);
+  private viewChosen = false; 
   private readonly api = inject(PropertyService);
   private readonly cityService = inject(CityService);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -144,7 +149,12 @@ export class MyPropertiesComponent {
 
     this.reload$.next();
     this.loadSummary();
-    this.cityService.getAll().subscribe({ next: (c) => this.cities.set(c), error: () => {} });
+    this.cityService.getAll().subscribe({ next: (c) => this.cities.set(c), error: () => { } });
+    
+    effect(() => {
+      const view = viewFromPreference(this.settings.listView(), { cards: 'cards', list: 'list' } as const);
+      if (view && !this.viewChosen) untracked(() => this.view.set(view));
+    });
   }
 
   retry(): void {
