@@ -1,0 +1,23 @@
+:host { display: block; color: #14213d; font-family: Inter, 'Segoe UI', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+h1, h2, p { margin: 0; }
+
+.page { max-width: 880px; margin: 0 auto; padding: 36px 40px 56px; }
+.head h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; }
+.head p { margin-top: 6px; color: #5d6b8a; font-size: 18px; }
+
+.group { display: grid; gap: 16px; margin-top: 36px; }
+.group__head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.group__head p { margin-top: 4px; color: #5d6b8a; font-size: 15px; }
+
+.state { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 36px; padding: 56px 24px; border: 1px solid #e3e8f3; border-radius: 14px; background: #fff; text-align: center; color: #d93025; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 22px; border: 0; border-radius: 10px; background: #2158d8; color: #fff; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s; }
+.btn:hover { background: #1b47b0; }
+
+.skeleton { display: grid; gap: 16px; margin-top: 36px; }
+.sk { height: 140px; border-radius: 14px; background: linear-gradient(90deg, #eef1f8, #f6f8fd, #eef1f8); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+.sk--tall { height: 260px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 900px) { .page { padding: 24px 16px 40px; } .head h1 { font-size: 30px; } .head p { font-size: 15px; } .group { margin-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
