@@ -6,11 +6,14 @@ import { Subject, catchError, debounceTime, of, switchMap, tap } from 'rxjs';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Amenity, AmenityService } from '../../../core/services/amenity.service';
 import { City, CityService } from '../../../core/services/city.service';
-import { Currency, CurrencyService } from '../../../core/services/currency.service';
+import { Currency, CurrencyService, defaultCurrency } from '../../../core/services/currency.service';
 import { mediaUrl } from '../../../core/utils/media-url';
 import { LISTING_KIND_OPTIONS, ListingKind, PROPERTY_TYPE_OPTIONS, PropertyType } from '../../properties/property.models';
 import { BrowseListing, BrowseQuery, LISTING_SORT_OPTIONS, ListingSort } from '../listing.models';
 import { ListingService } from '../services/listing.service';
+import { UserSettingsService } from '../../../core/services/user-settings.service';
+import { effect, untracked } from '@angular/core';
+import { viewFromPreference } from '../../../core/utils/list-view';
 
 const PAGE_SIZE = 12;
 const VIEW_KEY = 'rentflow.listingsView';
@@ -60,6 +63,8 @@ const rangeValidator: ValidatorFn = (g: AbstractControl): ValidationErrors | nul
   styleUrl: './browse-listings.component.css',
 })
 export class BrowseListingsComponent {
+  private viewChosen = false; 
+  private readonly settings = inject(UserSettingsService);
   private readonly api = inject(ListingService);
   private readonly cityService = inject(CityService);
   private readonly currencyService = inject(CurrencyService);
@@ -182,6 +187,11 @@ export class BrowseListingsComponent {
       this.reload$.next();
     });
 
+    effect(() => {
+      const view = viewFromPreference(this.settings.listView(), { cards: 'cards', list: 'list' } as const);
+      if (view && !this.viewChosen) untracked(() => this.view.set(view));
+    });
+
     this.countFilters();
     this.reload$.next();
     this.loadLookups();
@@ -199,7 +209,7 @@ export class BrowseListingsComponent {
     this.currencyService.getAll().subscribe({
       next: (list) => {
         this.currencies.set(list);
-        this.defaultCurrencyId = (list.find((c) => c.code === 'BAM') ?? list[0])?.id ?? null;
+        this.defaultCurrencyId = defaultCurrency(list, this.settings.preferredCurrencyId())?.id ?? null;
 
         const control = this.filters.controls.currencyId;
         if (control.value === null && this.defaultCurrencyId !== null) {

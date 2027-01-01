@@ -7,6 +7,7 @@ export interface Currency {
   id: number;
   code: string;
   name: string | null;
+  isBase?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -16,4 +17,8 @@ export class CurrencyService {
   getAll(): Observable<Currency[]> {
     return this.http.get<Currency[]>(`${environment.apiUrl}/api/currencies`);
   }
+}
+
+export function defaultCurrency(list: readonly Currency[], preferredId: number | null = null): Currency | undefined {
+  return list.find((c) => c.id === preferredId) ?? list.find((c) => c.isBase) ?? list[0];
 }

@@ -7,7 +7,7 @@ import { Subject, catchError, map, of, switchMap, tap } from 'rxjs';
 import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 import { extractFieldErrors } from '../../../core/http/api-error';
 import { Amenity, AmenityService } from '../../../core/services/amenity.service';
-import { Currency, CurrencyService } from '../../../core/services/currency.service';
+import { Currency, CurrencyService, defaultCurrency } from '../../../core/services/currency.service';
 import { mediaUrl } from '../../../core/utils/media-url';
 import { ListingStatus } from '../../listings/listing.models';
 import { ListingService } from '../../listings/services/listing.service';
@@ -29,6 +29,7 @@ import { FIELD_RULES, PropertyField } from '../shared/property-field-rules';
 import { MAX_AMOUNT, decimalValidator, floorVsTotal, moneyValidator, notBlank } from '../shared/form-validators';
 import { parseDecimal, toNumberOrNull } from '../wizard/shared/parse-number';
 import { RequestService } from '../../requests/services/request.service';
+import { UserSettingsService } from '../../../core/services/user-settings.service';
 
 type TabKey = 'details' | 'price' | 'stats' | 'requests' | 'contracts';
 type DetailsField = PropertyField | 'description' | 'amenityIds';
@@ -88,6 +89,7 @@ const floorLabel = (n: number) => (n < 0 ? 'Suteren' : n === 0 ? 'Prizemlje' : `
   styleUrl: './property-edit.component.css',
 })
 export class PropertyEditComponent implements HasUnsavedChanges {
+  private readonly settings = inject(UserSettingsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -281,8 +283,7 @@ export class PropertyEditComponent implements HasUnsavedChanges {
   }
 
   private defaultCurrencyId(): number | null {
-    const list = this.currencies();
-    return (list.find((c) => c.code === 'BAM') ?? list[0])?.id ?? null;
+    return defaultCurrency(this.currencies(), this.settings.preferredCurrencyId())?.id ?? null;
   }
 
   /** Reloads only the photos (after a photo change failed half-way) without touching the forms. */

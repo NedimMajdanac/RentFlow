@@ -74,6 +74,8 @@ public static class DependencyInjection
         services.AddScoped<ICurrencyConverter, CurrencyConverter>();
 
         services.AddSingleton<TransactionConversionGuardInterceptor>();
+
+        services.AddScoped<IUserPasswordService, UserPasswordService>();
         
 
         return services;

@@ -31,6 +31,8 @@ public partial class DatabaseContext : DbContext, IAppDbContext
     public DbSet<ExchangeRateEntity> ExchangeRates => Set<ExchangeRateEntity>();
     public DbSet<ListingViewEntity> ListingViews => Set<ListingViewEntity>();
     public DbSet<TransactionCurrencyChangeEntity> TransactionCurrencyChanges => Set<TransactionCurrencyChangeEntity>();
+
+    public DbSet<UserSettingsEntity> UserSettingsEntity => Set<UserSettingsEntity>();
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
     {

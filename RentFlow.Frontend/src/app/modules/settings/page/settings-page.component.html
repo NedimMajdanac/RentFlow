@@ -1,0 +1,44 @@
+<div class="page">
+  <header class="head">
+    <h1>Postavke</h1>
+    <p>Prilagodite zadane vrijednosti, upravljajte računom i pregledajte postavke aplikacije.</p>
+  </header>
+
+  @if (loading() && !data()) {
+    <div class="skeleton" aria-busy="true" aria-label="Učitavanje postavki">
+      <div class="sk"></div><div class="sk sk--tall"></div><div class="sk"></div>
+    </div>
+  } @else if (error()) {
+    <div class="state">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (data(); as d) {
+    <section class="group" aria-labelledby="g-display">
+      <div class="group__head">
+        <h2 id="g-display">Prikaz i zadane vrijednosti</h2>
+        <p>Šta je unaprijed izabrano kad radite u aplikaciji.</p>
+      </div>
+      <app-preferences-card [preferences]="d.preferences" [currencies]="d.application.currencies"
+                            [baseCurrencyCode]="d.application.baseCurrencyCode" />
+    </section>
+
+    <section class="group" aria-labelledby="g-account">
+      <div class="group__head">
+        <h2 id="g-account">Račun i sigurnost</h2>
+        <p>Podaci vašeg računa i zaštita pristupa.</p>
+      </div>
+      <app-account-card [account]="d.account" />
+      <app-password-card />
+      <app-sessions-card />
+    </section>
+
+    <section class="group" aria-labelledby="g-app">
+      <div class="group__head">
+        <h2 id="g-app">Aplikacija</h2>
+        <p>Postavke koje važe za cijelu aplikaciju (samo pregled).</p>
+      </div>
+      <app-application-card [application]="d.application" />
+    </section>
+  }
+</div>

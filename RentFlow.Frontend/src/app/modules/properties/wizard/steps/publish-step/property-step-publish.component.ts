@@ -5,13 +5,14 @@ import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn,
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { extractFieldErrors } from '../../../../../core/http/api-error';
-import { Currency, CurrencyService } from '../../../../../core/services/currency.service';
+import { Currency, CurrencyService, defaultCurrency } from '../../../../../core/services/currency.service';
 import { ListingService } from '../../../../listings/services/listing.service';
 import { LISTING_KIND_OPTIONS, ListingKind, PROPERTY_TYPE_OPTIONS } from '../../../property.models';
 import { PropertyDraftService } from '../../property-draft.service';
 import { PropertyService } from '../../../property.service';
 import { buildPropertyRequest, missingForProperty } from '../../shared/draft-mappers';
 import { parseDecimal, toNumberOrNull } from '../../shared/parse-number';
+import { UserSettingsService } from '../../../../../core/services/user-settings.service';
 
 type Field = 'listingType' | 'title' | 'price' | 'currencyId' | 'deposit';
 type StepKey = 'property' | 'photos' | 'listing';
@@ -56,6 +57,7 @@ const textOf = (n: number | null) => (n === null ? '' : String(n));
   styleUrls: ['../../shared/wizard-form.css', './property-step-publish.component.css'],
 })
 export class PropertyStepPublishComponent {
+  private readonly settings = inject(UserSettingsService);
   private readonly router = inject(Router);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly draft = inject(PropertyDraftService);
@@ -156,10 +158,10 @@ export class PropertyStepPublishComponent {
     this.currencyService.getAll().subscribe({
       next: (list) => {
         this.currencies.set(list);
-        // Preselect BAM (or the first currency) when the user has not chosen one yet.
+        const currency = defaultCurrency(list, this.settings.preferredCurrencyId());
         const control = this.form.controls.currencyId;
-        if (control.value === null && list.length) {
-          control.setValue((list.find((c) => c.code === 'BAM') ?? list[0]).id);
+        if (control.value === null && currency) {
+          control.setValue(currency.id);
         }
       },
       error: () => this.currenciesError.set(true),
