@@ -1,0 +1,133 @@
+<section class="card" [attr.aria-busy]="loading()">
+  <header class="card__head card__head--col">
+    <h2>Aktivnost korisnika <span class="total">{{ total() }} ukupno</span></h2>
+    <p class="lead">
+      Važne radnje korisnika u aplikaciji. Zapisi se ne mogu mijenjati ni brisati. Vrijeme i dani su prikazani po vašem lokalnom vremenu.
+    </p>
+  </header>
+
+  <!-- FILTERS -->
+  <div class="filterbar" role="search" aria-label="Filteri aktivnosti">
+    <div class="fgroup fgroup--user">
+      <app-activity-user-picker [selected]="user()" (picked)="pickUser($event)" />
+    </div>
+
+    <div class="fgroup fgroup--type">
+      <label class="flabel" for="fl-type">Vrsta aktivnosti</label>
+      <select id="fl-type" (change)="onType($event)">
+        <option value="" [selected]="type() === ''">Sve vrste</option>
+        @for (g of typeGroups(); track g.group) {
+          <optgroup [label]="g.group">
+            @for (o of g.items; track o.value) { <option [value]="o.value" [selected]="o.value === type()">{{ o.label }}</option> }
+          </optgroup>
+        }
+      </select>
+    </div>
+
+    <div class="fgroup" role="group" aria-labelledby="fl-period" [formGroup]="period">
+      <span class="flabel" id="fl-period">Period</span>
+      <div class="dates">
+        <label>Od <input type="date" formControlName="from" [class.is-invalid]="rangeInvalid" /></label>
+        <label>Do <input type="date" formControlName="to" [class.is-invalid]="rangeInvalid" /></label>
+      </div>
+    </div>
+  </div>
+
+  <div class="filterbar__foot">
+    @if (rangeInvalid) { <small class="period__error" role="alert">Krajnji datum ne može biti prije početnog.</small> }
+    @if (typesFailed()) {
+      <small class="period__error" role="alert">Vrste aktivnosti se nisu učitale. <button type="button" class="text-btn" (click)="loadTypes()">Pokušaj ponovo</button></small>
+    }
+    @if (filterCount() > 0) { <button type="button" class="text-btn" (click)="clearFilters()">Očisti filtere ({{ filterCount() }})</button> }
+  </div>
+
+  <p class="sr-only" aria-live="polite">{{ liveText() }}</p>
+
+  <!-- LIST -->
+  @if (error()) {
+    <div class="state state--error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn--md" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (loading() && !items().length) {
+    <div class="state"><p>Učitavanje aktivnosti...</p></div>
+  } @else if (showEmpty()) {
+    <div class="state">
+      <h3>{{ filterCount() > 0 ? 'Nema rezultata' : 'Nema aktivnosti' }}</h3>
+      <p>{{ filterCount() > 0 ? 'Nijedna aktivnost ne odgovara odabranim filterima.' : 'Aktivnosti korisnika pojavit će se ovdje čim ih počnu obavljati.' }}</p>
+      @if (filterCount() > 0) { <button type="button" class="btn btn--md btn--light" (click)="clearFilters()">Prikaži sve aktivnosti</button> }
+    </div>
+  } @else {
+    <div class="scroll" [class.is-loading]="loading()">
+      <table class="table">
+        <caption class="sr-only">Aktivnost korisnika, najnovije prvo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Vrijeme</th>
+            <th scope="col">Korisnik</th>
+            <th scope="col">Aktivnost</th>
+            <th scope="col">Povezano</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.item.id) {
+            <tr>
+              <td data-label="Vrijeme" class="nowrap">{{ time(r.item) }}</td>
+
+              <td data-label="Korisnik">
+                <div class="cell-title">
+                  @if (r.sameUser) {
+                    <strong>{{ r.item.userName }}</strong>
+                  } @else {
+                    <button type="button" class="userlink" (click)="filterByUser(r.item)"
+                            [attr.title]="'Prikaži samo aktivnost korisnika ' + r.item.userName">{{ r.item.userName }}</button>
+                  }
+                  <small>ID {{ r.item.userId }}</small>
+                  @if (r.item.actorIsAdmin) { <span class="chip chip--admin">Administrator</span> }
+                </div>
+              </td>
+
+              <td data-label="Aktivnost">
+                <div class="cell-title">
+                  <span class="kindrow"><span [class]="'chip chip--g-' + r.tone" [attr.title]="r.item.group">{{ r.item.typeLabel }}</span></span>
+                  <span class="desc">{{ r.item.description }}</span>
+                </div>
+              </td>
+
+              <td data-label="Povezano" class="wrap">
+                @if (r.related; as rel) {
+                  @if (rel.link; as l) {
+                    <a class="link" [routerLink]="l.commands" [queryParams]="l.queryParams">{{ rel.label }}</a>
+                  } @else {
+                    <span>{{ rel.label }}</span>
+                  }
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (!error() && total() > 0) {
+    <footer class="pager">
+      <span class="pager__info">Prikazano {{ items().length }} od {{ total() }} zapisa</span>
+      @if (totalPages() > 1) {
+        <nav class="pager__nav" aria-label="Stranice">
+          <button type="button" class="pg" [disabled]="page() === 1" (click)="goTo(page() - 1)" aria-label="Prethodna stranica">‹</button>
+          @for (n of pageItems(); track $index) {
+            @if (n === '…') { <span class="pg pg--gap">…</span> }
+            @else {
+              <button type="button" class="pg" [class.pg--on]="n === page()"
+                      [attr.aria-current]="n === page() ? 'page' : null" (click)="goTo(n)">{{ n }}</button>
+            }
+          }
+          <button type="button" class="pg" [disabled]="page() === totalPages()" (click)="goTo(page() + 1)" aria-label="Sljedeća stranica">›</button>
+        </nav>
+      }
+    </footer>
+  }
+</section>

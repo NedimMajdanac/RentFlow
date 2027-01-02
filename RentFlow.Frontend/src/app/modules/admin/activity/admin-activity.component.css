@@ -1,0 +1,45 @@
+/* Extra styles of the activity log; the table, the pager and the narrow-screen cards come from the users list. */
+.card__head--col { flex-direction: column; align-items: flex-start; gap: 4px; }
+.lead { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+.filterbar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 20px; padding: 0 24px 12px; }
+.fgroup { display: flex; flex-direction: column; min-width: 0; }
+.fgroup--user { flex: 1 1 280px; max-width: 420px; }
+.fgroup--type { flex: 0 1 260px; }
+.flabel { margin-bottom: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+
+.fgroup select {
+  width: 100%; height: 44px; padding: 0 36px 0 12px; border: 1px solid var(--border); border-radius: 8px; color: var(--navy);
+  font: inherit; font-size: 15px; cursor: pointer; appearance: none; outline: none; transition: border-color .15s, box-shadow .15s;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314213d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+.fgroup select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(33, 88, 216, .12); }
+
+.dates { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-height: 44px; }
+.dates label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+.dates input[type='date'] { height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-size: 14px; outline: none; transition: border-color .15s, box-shadow .15s; }
+.dates input[type='date']:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(33, 88, 216, .12); }
+.dates input.is-invalid { border-color: var(--danger) !important; }
+
+.filterbar__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 24px 16px; }
+.filterbar__foot:empty { display: none; }
+
+.userlink { padding: 0; border: 0; background: none; color: var(--navy); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.userlink:hover { color: var(--blue); text-decoration: underline; }
+.userlink:focus-visible { outline: 3px solid rgba(33, 88, 216, .4); outline-offset: 2px; border-radius: 4px; }
+.desc { color: var(--navy); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.chip--g-account { background: #e6eefc; color: var(--blue); }
+.chip--g-property { background: #e4e8f1; color: #44506b; }
+.chip--g-listing { background: #ebe6f7; color: #4b3a8a; }
+.chip--g-request { background: #fff3d6; color: #8a5a00; }
+.chip--g-contract { background: #e0f4f7; color: #0b6b7a; }
+.chip--g-payment { background: #e3f6ec; color: #12805c; }
+.chip--g-refund { background: #fdecea; color: #a1261b; }
+.chip--g-other { background: #eef2f8; color: var(--muted); }
+
+@media (max-width: 800px) {
+  .filterbar { padding: 0 16px 12px; }
+  .filterbar__foot { padding: 0 16px 14px; }
+  .fgroup--user, .fgroup--type { flex: 1 1 100%; max-width: none; }
+}
