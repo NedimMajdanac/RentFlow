@@ -35,6 +35,7 @@ public interface IAppDbContext
     DbSet<TransactionCurrencyChangeEntity> TransactionCurrencyChanges { get; }
 
     DbSet<UserSettingsEntity> UserSettingsEntity { get; }
+    DbSet<UserActivityEntity> UserActivities { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 }
