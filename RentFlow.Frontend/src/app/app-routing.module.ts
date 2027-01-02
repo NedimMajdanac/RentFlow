@@ -2,13 +2,10 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { adminGuard } from './core/guards/admin.guard';
 import { myAuthGuard } from './core/guards/my-auth-guard';
+import { preferencesResolver } from './core/resolvers/preferences.resolver';
 import { ShellComponent } from './core/layout/shell.component';
 
-const PLACEHOLDERS: [path: string, title: string][] = [
-  ['dashboard', 'Pregled'],
-  ['settings', 'Postavke'],
-  ['help', 'Centar za pomoć'],
-];
+const PLACEHOLDERS: [path: string, title: string][] = [['help', 'Centar za pomoć']];
 
 export const routes: Routes = [
   // ----- landing page -----
@@ -23,7 +20,9 @@ export const routes: Routes = [
     path: '',
     component: ShellComponent,
     canActivate: [myAuthGuard],
+    resolve: { preferences: preferencesResolver },
     children: [
+      { path: 'dashboard', loadChildren: () => import('./features/dashboard/dashboard.module').then((m) => m.DashboardModule) },
       { path: 'profile', loadChildren: () => import('./features/profile/profile.module').then((m) => m.ProfileModule) },
       { path: 'settings', loadChildren: () => import('./features/settings/settings.module').then((m) => m.SettingsModule) },
       {

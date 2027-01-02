@@ -1,0 +1,36 @@
+:host { display: block; color: #14213d; font-family: Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; }
+* { box-sizing: border-box; }
+h2, h3, p, dl, ul { margin: 0; }
+
+.section-head h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.section-head p { margin-top: 4px; color: #5d6b8a; font-size: 15px; }
+.section-head { margin-bottom: 16px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
+
+.card { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px 22px; border: 1px solid #e3e8f3; border-radius: 14px; background: #fff; }
+.card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.card__head h3 { font-size: 17px; font-weight: 800; }
+.count { min-width: 28px; padding: 3px 10px; border-radius: 999px; background: #eef2f8; color: #5d6b8a; font-size: 13px; font-weight: 700; text-align: center; }
+
+.list { display: grid; margin: 0; padding: 0; list-style: none; }
+.item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid #eef1f8; }
+.item:first-child { border-top: 0; padding-top: 0; }
+.item__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.item__main strong { font-size: 15px; overflow-wrap: anywhere; }
+.item__main small { color: #5d6b8a; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+.item__main a { color: #14213d; font-weight: 700; text-decoration: none; }
+.item__main a:hover { color: #2158d8; text-decoration: underline; }
+.soon { color: #8a5a00 !important; font-weight: 600; }
+
+.empty { color: #5d6b8a; font-size: 14px; line-height: 1.5; }
+.more { color: #5d6b8a; font-size: 13px; }
+.link { align-self: flex-start; color: #2158d8; font-size: 14px; font-weight: 600; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+
+.chip { display: inline-block; padding: 5px 11px; border-radius: 999px; background: #eef2f8; color: #5d6b8a; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.chip--Rent { background: #e3f6ec; color: #12805c; }
+.chip--Sale { background: #e6eefc; color: #2158d8; }
+
+@media (max-width: 900px) { .lists { grid-template-columns: 1fr; } .section-head h2 { font-size: 21px; } }

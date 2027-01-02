@@ -1,0 +1,52 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>{{ title() }}</h1>
+      <p>{{ today() ? 'Danas je ' + today() + '.' : 'Pregled vaših nekretnina, zahtjeva, ugovora i novca.' }}</p>
+    </div>
+    <div class="roles" aria-label="Vaše uloge">
+      @for (r of roles(); track r) { <span class="role">{{ r }}</span> }
+    </div>
+  </header>
+
+  @if (loading() && !data()) {
+    <div class="skeleton" aria-busy="true" aria-label="Učitavanje pregleda">
+      <div class="sk"></div><div class="sk sk--tall"></div><div class="sk"></div>
+    </div>
+  } @else if (error() && !data()) {
+    <div class="state">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn" (click)="retry()">Pokušaj ponovo</button>
+    </div>
+  } @else if (data(); as d) {
+    @if (error()) {
+      <div class="alert" role="alert">{{ error() }} <button type="button" class="text-btn" (click)="retry()">Pokušaj ponovo</button></div>
+    }
+
+    @if (d.isAdmin) {
+      <section class="admin" aria-label="Administracija">
+        <div>
+          <strong>Administratorski pregled</strong>
+          <span>Korisnici, oglasi, zahtjevi, ugovori i transakcije svih korisnika nalaze se u Admin panelu. Ovaj pregled prikazuje samo vaše podatke.</span>
+        </div>
+        <a class="btn btn--light" routerLink="/admin">Otvori Admin panel</a>
+      </section>
+    }
+
+    @if (isNew()) {
+      <section class="welcome" aria-labelledby="welcome-title">
+        <h2 id="welcome-title">Dobro došli u RentFlow</h2>
+        <p>Još nemate nekretnina ni zahtjeva. Počnite tako što ćete dodati nekretninu ili pregledati oglase drugih korisnika.</p>
+        <div class="welcome__actions">
+          <a class="btn" routerLink="/my-properties/new">Dodaj nekretninu</a>
+          <a class="btn btn--light" routerLink="/listings">Pregledaj nekretnine</a>
+        </div>
+      </section>
+    }
+
+    @if (d.owner; as o) { <app-dash-owner [data]="o" [today]="d.today" /> }
+    @if (d.participant; as p) { <app-dash-participant [data]="p" [today]="d.today" /> }
+
+    @if (!isNew()) { <app-dash-finance [finance]="d.finance" /> }
+  }
+</div>
