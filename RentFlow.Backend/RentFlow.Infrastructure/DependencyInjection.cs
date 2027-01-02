@@ -76,7 +76,8 @@ public static class DependencyInjection
         services.AddSingleton<TransactionConversionGuardInterceptor>();
 
         services.AddScoped<IUserPasswordService, UserPasswordService>();
-        
+
+        services.AddSingleton<IActivityLogger, ActivityLogger>();
 
         return services;
     }

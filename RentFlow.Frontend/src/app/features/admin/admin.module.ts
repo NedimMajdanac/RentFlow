@@ -8,6 +8,8 @@ import { AdminConfirmDialogComponent } from '../../modules/admin/shared/admin-co
 import { SharedModule } from '../../shared/shared.nodule';
 import { AdminAgreementsComponent } from '../../modules/admin/agreements/admin-agreements.component';
 import { AdminTransactionsComponent } from '../../modules/admin/transactions/admin-transactions.component';
+import { AdminActivityComponent } from '../../modules/admin/activity/admin-activity.component';
+import { ActivityUserPickerComponent } from '../../modules/admin/activity/activity-user-picker.component';
 
 const routes: Routes = [
   {
@@ -20,6 +22,7 @@ const routes: Routes = [
       { path: 'requests', data: { title: 'Admin panel' }, component: AdminRequestsComponent },
       { path: 'agreements', data: { title: 'Admin panel' }, component: AdminAgreementsComponent },
       { path: 'transactions', data: { title: 'Admin panel' }, component: AdminTransactionsComponent },
+      { path: 'activity', data: { title: 'Admin panel' }, component: AdminActivityComponent },
     ],
   },
 ];
@@ -32,6 +35,8 @@ const routes: Routes = [
     AdminRequestsComponent,
     AdminAgreementsComponent,
     AdminTransactionsComponent,
+    AdminActivityComponent,
+    ActivityUserPickerComponent,
     AdminConfirmDialogComponent,
   ],
   imports: [SharedModule, RouterModule.forChild(routes)],

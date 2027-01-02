@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RentFlow.Application.Common;
+using RentFlow.Application.Modules.Activity.Queries.GetActivity;
+using RentFlow.Application.Modules.Activity.Queries.GetActivityTypes;
+using RentFlow.Application.Modules.Activity.Queries.SearchActivityUsers;
 using RentFlow.Application.Modules.Admin.Agreements.Queries.GetAdminAgreements;
 using RentFlow.Application.Modules.Admin.Listings.Commands.AdminChangeListingStatus;
 using RentFlow.Application.Modules.Admin.Listings.Queries.GetAdminListings;
@@ -61,4 +64,18 @@ public sealed class AdminController(ISender mediator) : ControllerBase
     [HttpGet("agreements")]
     public Task<PageResult<GetAdminAgreementsQueryDto>> Get([FromQuery] GetAdminAgreementsQuery query, CancellationToken ct)
         => mediator.Send(query, ct);
+
+    // <summary>The activity of the users, filtered by user, type and period, newest first. Admins only.</summary>
+    [HttpGet("activity")]
+    public Task<PageResult<ActivityItemDto>> Get([FromQuery] GetActivityQuery query, CancellationToken ct)
+        => mediator.Send(query, ct);
+
+    /// <summary>The kinds of activity with their names and groups (for the filter).</summary>
+    [HttpGet("activity/types")]
+    public Task<List<ActivityTypeDto>> GetTypes(CancellationToken ct) => mediator.Send(new GetActivityTypesQuery(), ct);
+
+    /// <summary>Finds users by name, email or id (for the filter by user). At least two characters.</summary>
+    [HttpGet("activity/users")]
+    public Task<List<ActivityUserDto>> SearchUsers([FromQuery] string search, CancellationToken ct)
+        => mediator.Send(new SearchActivityUsersQuery(search ?? ""), ct);
 }

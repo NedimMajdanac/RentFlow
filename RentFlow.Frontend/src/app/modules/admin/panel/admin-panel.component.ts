@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
     <div class="page">
       <header class="head">
         <h1>Administracija</h1>
-        <p>Pregled korisnika, oglasa, zahtjeva, ugovora i transakcija.</p>
+        <p>Pregled korisnika, oglasa, zahtjeva, ugovora, transakcija i aktivnosti.</p>
       </header>
 
       <nav class="tabs" aria-label="Administracija">
@@ -17,6 +17,7 @@ import { Component } from '@angular/core';
         <a routerLink="/admin/requests" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Zahtjevi</a>
         <a routerLink="/admin/agreements" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Ugovori</a>
         <a routerLink="/admin/transactions" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Transakcije</a>
+        <a routerLink="/admin/activity" routerLinkActive="tabs--on" ariaCurrentWhenActive="page">Aktivnost</a>
       </nav>
 
       <router-outlet />

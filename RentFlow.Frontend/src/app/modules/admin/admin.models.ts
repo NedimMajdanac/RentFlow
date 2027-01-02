@@ -85,3 +85,40 @@ export interface AdminUser {
   profileImageUrl: string | null;
   createdAtUtc: string;
 }
+
+export type ActivityEntityType = 'User' | 'Property' | 'Listing' | 'Request' | 'Contract' | 'Transaction' | 'Refund';
+
+export interface ActivityItem {
+  id: number;
+  userId: number;
+  userName: string;
+  actorIsAdmin: boolean;
+  type: string;
+  typeLabel: string;
+  group: string;
+  description: string;
+  entityType: ActivityEntityType | null;
+  entityId: number | null;
+  occurredAtUtc: string;
+}
+
+export interface ActivityTypeOption {
+  value: string;
+  label: string;
+  group: string;
+}
+
+export interface ActivityUser {
+  id: number;
+  fullName: string;
+  email: string | null;
+}
+
+export interface ActivityFilters {
+  userId: number | null;
+  type: string;
+  from: string;
+  to: string;
+}
+
+export const EMPTY_ACTIVITY_FILTERS: ActivityFilters = { userId: null, type: '', from: '', to: '' };
